@@ -11,7 +11,7 @@ import {
 } from '@/lib/actions'
 import { formatCpf } from '@/lib/format'
 import { formatarBR } from '@/lib/tz'
-import { Secao, Cartao, EmptyState } from '@/components/ui/Superficie'
+import { Secao, EmptyState } from '@/components/ui/Superficie'
 import CadastroBiometrico from '@/components/CadastroBiometrico'
 import { useLocalizacaoOperador, BloqueioSemLocalizacao } from '@/components/LocalizacaoOperador'
 import AvisoFilaSemInternet, { useFilaSemInternet } from '@/components/FilaSemInternet'

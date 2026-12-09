@@ -38,25 +38,6 @@ async function organizacaoDoEvento(eventoId: string): Promise<string | null> {
   return (data?.organizacao_id as string | null) ?? null
 }
 
-/**
- * Confere permissão + escopo pra uma ação sensível de suporte, num só lugar.
- *
- * `podeSempre` é a checagem que já existia pro papel que sempre pôde (master,
- * ou master+admin conforme a ação) — passa direto sem checar escopo. Suporte
- * só passa se tiver o escopo do evento/organização informado.
- */
-export async function exigirAcessoSuporteOuSempre(
-  perfil: { id: string; role?: string } | null,
-  podeSempre: boolean,
-  alvo: { eventoId?: string; organizacaoId?: string },
-): Promise<void> {
-  if (podeSempre) return
-  if (!perfil || perfil.role !== 'suporte') throw new Error('Sem permissão para esta ação.')
-  if (!(await suporteTemEscopo(perfil.id, alvo))) {
-    throw new Error('Este evento não está no seu escopo de atendimento.')
-  }
-}
-
 // Os rótulos e motivos moram em lib/auditoria-rotulos.ts — texto puro, sem
 // import, pra poderem ser usados também no navegador. Reexportados aqui pra
 // não quebrar quem já os importava daqui (Server Components).

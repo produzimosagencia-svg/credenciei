@@ -65,10 +65,6 @@ export function rotuloDoStatus(tipo: TipoItem, status: string): string {
   return COLUNAS[tipo].find(c => c.valor === status)?.rotulo ?? status.replaceAll('_', ' ')
 }
 
-export function tomDoStatus(tipo: TipoItem, status: string): TomColuna {
-  return COLUNAS[tipo].find(c => c.valor === status)?.tom ?? 'neutro'
-}
-
 export const PRIORIDADES: { valor: Prioridade; rotulo: string; cor: string }[] = [
   { valor: 'alta', rotulo: 'Alta', cor: 'text-red-600 bg-red-50 border-red-200' },
   { valor: 'media', rotulo: 'Média', cor: 'text-amber-700 bg-amber-50 border-amber-200' },

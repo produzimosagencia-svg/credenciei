@@ -10,7 +10,7 @@ import { diaBRT } from './janelas'
  * demais pra ler.
  *
  * `cpf_pessoa` é a chave que cruza os dois mundos: é o mesmo raciocínio já
- * usado em `situacaoDoAcesso`/`editarCpfFuncionario` (ver `lib/actions.ts`)
+ * usado em `editarCpfFuncionario` (ver `lib/actions.ts`)
  * — CPF identifica a PESSOA, não uma linha específica de `funcionarios` ou
  * de `perfis`.
  */

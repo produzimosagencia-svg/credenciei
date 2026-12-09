@@ -33,17 +33,6 @@ export const ESPACAMENTO_EVOLUTION = { min: 3_000, max: 8_000 }
 /** Simula digitação antes de entregar. Valor em ms, aceito pela Evolution. */
 const DELAY_DIGITACAO_MS = 1_200
 
-/** Normaliza telefone (10-11 dígitos, sem DDI) pro formato com DDI do Brasil. */
-export function formatarNumeroEvolution(telefone: string): string | null {
-  const digitos = (telefone ?? '').replace(/\D/g, '')
-  if (digitos.length === 10 || digitos.length === 11) return `55${digitos}`
-  if (digitos.length === 12 || digitos.length === 13) {
-    // já parece vir com DDI
-    return digitos.startsWith('55') ? digitos : null
-  }
-  return null
-}
-
 /** Configuração da instância. Sem ela nada sai — e o erro diz o que falta. */
 type Configuracao =
   | { ok: false; erro: string }

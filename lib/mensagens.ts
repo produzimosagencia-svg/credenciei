@@ -18,7 +18,7 @@ import {
   diaBRT, janelaMeio, horariosEsperados, instanteDoAvisoDoMeio, periodoDoEvento, faseDoDia, HORA_AVISO_DIA,
   type EventoJanelas, type DiaDaJornada,
 } from './janelas'
-import { pendenciasDoDia, ROTULO_PENDENCIA } from './pendencias'
+import { pendenciasDoDia } from './pendencias'
 import { setorExigeMeio, diaExigeMeio } from './meio'
 import { registrarEstadoWhatsApp } from './saude'
 import { formatCpf } from './format'

@@ -158,11 +158,6 @@ export async function podeExecutar(
   return true // sem alvo → modo menu
 }
 
-/** Só a dimensão de perfil, síncrona — pro menu e componentes de cliente. */
-export function podePeloPapel(perfil: PerfilParaMatriz, acao: Acao): boolean {
-  return temAcaoPeloPapel(perfil, acao)
-}
-
 /**
  * O guard das Server Actions e dos RSC: primeira linha, antes de qualquer
  * leitura ou escrita. Devolve o perfil carregado, ou LANÇA (a mensagem chega

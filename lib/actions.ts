@@ -8,8 +8,6 @@ import { redirect } from 'next/navigation'
 import {
   criarPlanilhaEvento,
   garantirAbaFornecedor,
-  adicionarFuncionarioNaPlanilha,
-  registrarPresencaNaPlanilha,
   atualizarValorNaPlanilha,
   garantirPastaCliente,
 } from './google-sheets'
@@ -43,7 +41,7 @@ import { grafiaDaCidade } from './cidades'
 import { normalizarCpf, cpfParaEmail, usuarioParaEmail } from './usuario'
 import { mensagemAmigavel } from './erros'
 import { statusVeiculoValido, tipoCadastroValido, type StatusVeiculo } from './veiculos-constantes'
-import { sincronizarFuncionarioNaPlanilha, sincronizarRegistroNaPlanilha, diasDoEvento, diasComBatida, cpfEstaBloqueado, obterFuncionalidadesOrganizacao, obterFuncionalidadesDoEvento, garantirFuncaoExtra, removerFuncaoExtra, jaRecebeuMensagemNoEvento, subeventosComCadastroSuspenso, travasDeCadastroDoEvento, motivoCadastroTravado, CHAVES_FUNCIONALIDADES } from './internos-servidor'
+import { sincronizarFuncionarioNaPlanilha, diasComBatida, cpfEstaBloqueado, obterFuncionalidadesDoEvento, garantirFuncaoExtra, removerFuncaoExtra, jaRecebeuMensagemNoEvento, subeventosComCadastroSuspenso, travasDeCadastroDoEvento, motivoCadastroTravado, CHAVES_FUNCIONALIDADES } from './internos-servidor'
 import { podeReceberFuncaoExtra, MSG_FUNCAO_NAO_COMBINA } from './funcoes'
 import { ehFuncaoNaEquipe, rotuloDaFuncao, cargoAcompanhaFuncao, type FuncaoNaEquipe } from './funcao-na-equipe'
 import { pessoaDaBase } from './base-pessoas'
@@ -783,30 +781,6 @@ async function jaFoiAvisadoNesteEvento(telefone: string | (string | null | undef
    * recebe o aviso de escala. A consulta mora em lib/internos-servidor.ts (o Encarregado usa a mesma).
    */
   return jaRecebeuMensagemNoEvento(telefone, eventoId, ['supervisor_escalado_evento', 'cadastro_supervisor_cpf_link'])
-}
-
-/**
- * O CPF já tem outro tipo de acesso, antes de a pessoa preencher o resto?
- *
- * "Tornar supervisor" descobria isso só depois do telefone preenchido e do
- * "Confirmar" clicado — a pessoa perdia esses passos pra ler um erro que já
- * era sabido antes de começar. Aconteceu de verdade: uma operadora de portão
- * (Keyci) recebeu esse erro depois de preencher tudo, quando o CPF dela já
- * era conhecido desde o primeiro clique.
- *
- * Mesma permissão de `criarSupervisor`, porque é a mesma decisão — só que
- * checada mais cedo.
- */
-export async function situacaoDoAcesso(cpf: string): Promise<{ role: string | null; nomePapel: string | null }> {
-  const perfil = await getPerfil()
-  if (!podeGerenciarUsuarios(perfil)) throw new Error('Sem permissão para consultar acessos')
-
-  const digitos = normalizarCpf(cpf)
-  if (digitos.length !== 11) return { role: null, nomePapel: null }
-
-  const { data } = await supabaseAdmin.from('perfis').select('role').eq('cpf', digitos).maybeSingle()
-  const role = (data?.role as Role | undefined) ?? null
-  return { role, nomePapel: role ? (ROLE_LABELS[role] ?? role) : null }
 }
 
 /*
@@ -2069,8 +2043,6 @@ export async function opcoesDaAuditoria(): Promise<{
     setores: (setores ?? []).map(f => ({ nome: f.nome as string, eventoId: f.evento_id as string })),
   }
 }
-
-export type EscopoSuporte = { organizacaoNome: string | null; eventoNome: string | null }
 
 /**
  * Revoga na hora — não espera a data marcada. Zera `acesso_expira_em` pra

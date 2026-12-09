@@ -49,8 +49,6 @@ export const ROTULO_FASE: Record<FaseDoDia, string> = {
   desmontagem: 'Desmontagem',
 }
 
-export const ORDEM_FASES: FaseDoDia[] = ['montagem', 'evento', 'desmontagem']
-
 /*
  * Os textos da recusa — os mesmos no portão (para o operador) e na credencial
  * (para a pessoa). A responsabilidade fica explícita: quem escolheu os dias

@@ -1,6 +1,6 @@
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 const FF = createRequire(import.meta.url)('ffmpeg-static')
 const sleep = ms => new Promise(r => setTimeout(r, ms))

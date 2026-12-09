@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell,
+  Area, AreaChart, CartesianGrid,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 
@@ -115,59 +115,6 @@ export function FluxoDoDia({ dados, vazioTexto }: { dados: PontoFluxo[]; vazioTe
         <Area type="monotone" dataKey="meio" stroke={COR.meio} strokeWidth={2} fill="url(#g-meio)" />
         <Area type="monotone" dataKey="fim" stroke={COR.fim} strokeWidth={2} strokeDasharray="4 3" fill="url(#g-fim)" />
       </AreaChart>
-    </ResponsiveContainer>
-  )
-}
-
-// ─── Presença por setor ──────────────────────────────────────────────────────
-
-export type BarraSetor = { setor: string; presentes: number; faltam: number; total: number }
-
-/**
- * Barra horizontal por setor: presentes e quem falta, na mesma barra. Ordena
- * pelo que falta — quem está mais atrasado sobe, que é a leitura útil quando
- * o evento está acontecendo.
- */
-export function PresencaPorSetor({ dados }: { dados: BarraSetor[] }) {
-  if (!dados.length) {
-    return <p className="text-slate-500 text-sm text-center py-16">Nenhum fornecedor com equipe cadastrada</p>
-  }
-  const altura = Math.max(160, dados.length * 38 + 24)
-  return (
-    <ResponsiveContainer width="100%" height={altura}>
-      <BarChart data={dados} layout="vertical" margin={{ top: 0, right: 8, bottom: 0, left: 0 }} barCategoryGap={12}>
-        <CartesianGrid stroke={COR.grade} horizontal={false} />
-        <XAxis type="number" tick={EIXO} tickLine={false} axisLine={false} allowDecimals={false} />
-        <YAxis
-          type="category"
-          dataKey="setor"
-          tick={{ ...EIXO, fill: COR.texto }}
-          tickLine={false}
-          axisLine={false}
-          width={110}
-        />
-        <Tooltip
-          cursor={{ fill: 'var(--grafico-grade)' }}
-          content={({ active, payload, label }) =>
-            active && payload?.length ? (
-              <Caixa
-                titulo={String(label)}
-                linhas={[
-                  { nome: 'Presentes', valor: Number(payload.find(p => p.dataKey === 'presentes')?.value ?? 0), cor: COR.entrada },
-                  { nome: 'Faltam', valor: Number(payload.find(p => p.dataKey === 'faltam')?.value ?? 0), cor: COR.eixo },
-                ]}
-              />
-            ) : null
-          }
-        />
-        <Bar dataKey="presentes" stackId="a" fill={COR.entrada} radius={[3, 0, 0, 3]} />
-        <Bar dataKey="faltam" stackId="a" radius={[0, 3, 3, 0]}>
-          {dados.map((d, i) => (
-            // Setor completo não tem faixa cinza — a barra fica verde inteira.
-            <Cell key={i} fill={d.faltam === 0 ? COR.entrada : 'var(--grafico-borda)'} />
-          ))}
-        </Bar>
-      </BarChart>
     </ResponsiveContainer>
   )
 }

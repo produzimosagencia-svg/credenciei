@@ -91,21 +91,6 @@ export function Cartao({ padding = 'md', className = '', children }: CartaoProps
   )
 }
 
-/** Cartão que é um link: ganha o realce de hover e o anel de foco por teclado. */
-export function CartaoLink({ padding = 'md', className = '', children, ...props }: CartaoProps & React.ComponentProps<typeof Link>) {
-  return (
-    <Link
-      {...props}
-      className={`block bg-white border border-slate-200 rounded-2xl transition-colors ` +
-        `hover:border-slate-300 hover:bg-slate-50 ` +
-        `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ` +
-        `${PADDINGS[padding]} ${className}`}
-    >
-      {children}
-    </Link>
-  )
-}
-
 // ─── Cabeçalho de tela ───────────────────────────────────────────────────────
 
 type PageHeaderProps = {

@@ -29,7 +29,7 @@ import jsQR from 'jsqr'
  *
  * Detecção (achou um rosto?) ≠ identificação (é a pessoa X?) ≠ liveness (é
  * uma pessoa de verdade, agora?) — três perguntas diferentes, resolvidas em
- * ordem: 1) `deteccaoUtilizavel`, 2) o piscar (aqui), 3) o match no servidor
+ * ordem: 1) um rosto só na câmera (aqui), 2) o piscar (aqui), 3) o match no servidor
  * (`lib/actions.ts`, que nunca confia em nada vindo do cliente sozinho).
  */
 

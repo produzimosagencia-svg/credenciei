@@ -100,7 +100,7 @@ Checklist das ~108 Server Actions (auditar uma a uma — tem/não tem checagem d
 - [ ] `lib/actions.ts` — operação: `registrarPresencaQR`, `conferirCredenciamentoPorCpf`, `bloquearCpf`, `desbloquearCpf`, `lancarPontoManual`, `corrigirCpf`
 - [ ] `lib/actions.ts` — avisos: `criarAviso`, `editarAviso`, `alternarAtivoAviso`, `excluirAviso`, `visualizarAvisoSupervisor`, `obterVisualizacoesDoAviso`
 - [ ] `lib/actions.ts` — veículos: `cadastrarVeiculo`, `atualizarFotoVeiculo`, `urlFotoVeiculo`, `excluirVeiculo`
-- [ ] `lib/actions.ts` — leitura: `obterAuditoria`, `obterDadosRelatorio*`, `situacaoDoAcesso`
+- [ ] `lib/actions.ts` — leitura: `obterAuditoria`, `obterDadosRelatorio*`
 - [ ] `lib/actions-financeiro.ts` (6) — todas master hoje
 - [ ] `lib/actions-gastos.ts` (4)
 - [ ] `lib/actions-whatsapp.ts` (5)

@@ -55,13 +55,6 @@ export const ROTULO_STATUS_GERAL: Record<StatusGeral, string> = {
   indisponivel: 'Indisponível',
 }
 
-export const TOM_STATUS_GERAL: Record<StatusGeral, 'positivo' | 'atencao' | 'negativo'> = {
-  operacional: 'positivo',
-  atencao: 'atencao',
-  degradado: 'atencao',
-  indisponivel: 'negativo',
-}
-
 export type NivelIncidente = 'warning' | 'critical'
 
 export const ROTULO_NIVEL: Record<NivelIncidente, string> = {

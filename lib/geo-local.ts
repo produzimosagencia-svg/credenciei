@@ -37,11 +37,6 @@ export function distanciaMetros(a: { latitude: number; longitude: number }, b: {
  */
 export const PRECISAO_MAXIMA_PROVA_M = 100
 
-/** Precisão pior que a de prova: a posição não afirma nada — nem dentro, nem fora. */
-export function posicaoImprecisa(precisao: number | null | undefined): boolean {
-  return typeof precisao === 'number' && Number.isFinite(precisao) && precisao > PRECISAO_MAXIMA_PROVA_M
-}
-
 /**
  * A posição serve de PROVA (de "fora do local")? Só com a precisão CONHECIDA e boa. Sem precisão gravada (o celular da
  * própria pessoa não mandava até 12/10/2026) não dá pra saber se era GPS ou aproximada — então não prova.
@@ -55,7 +50,7 @@ export function provaDeLocal(precisao: number | null | undefined): boolean {
  * 200 m de erro" não é marcado como fora por causa do erro dele. Sem posição ou sem local configurado: `null`
  * (não dá para afirmar nada).
  *
- * Além do raio com localização APROXIMADA (`posicaoImprecisa`): `foraDoLocal: null` e `imprecisa: true` — quem chama
+ * Além do raio com localização APROXIMADA (precisão pior que `PRECISAO_MAXIMA_PROVA_M`): `foraDoLocal: null` e `imprecisa: true` — quem chama
  * recusa a batida pedindo a localização precisa, mas NUNCA registra isso como "fora do local".
  */
 export function avaliarLocal(pos: Posicao | null, local: LocalDoEvento | null): { distanciaM: number | null; foraDoLocal: boolean | null; imprecisa: boolean } {

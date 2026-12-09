@@ -26,9 +26,6 @@ export function statusCredenciamentoValido(bruto: string | null | undefined): St
   return STATUS_CREDENCIAMENTO.includes(bruto as StatusCredenciamento) ? (bruto as StatusCredenciamento) : 'aprovado'
 }
 
-/** Só `aprovado` deixa o QR valer — ver app/credential/[token]/page.tsx. */
-export const podeVerQrComStatus = (status: StatusCredenciamento) => status === 'aprovado'
-
 /**
  * Quanto tempo depois de uma NEGATIVA a pessoa pode fazer um novo pedido pelo
  * formulário (que volta a ficar "aguardando aprovação"). Cinco minutos: dá

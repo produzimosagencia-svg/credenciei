@@ -51,9 +51,6 @@ export const LIMIAR_PADRAO = 0.5
  */
 export const MARGEM_MINIMA = 0.07
 
-/** Quantidade mínima de pontos de referência (landmarks) — ver `qualidadeAceitavel`. */
-export const CONFIANCA_MINIMA_DETECCAO = 0.5
-
 /** Distância euclidiana entre dois vetores do mesmo tamanho. */
 export function distanciaEuclidiana(a: number[], b: number[]): number {
   if (a.length !== b.length) return Infinity
@@ -114,21 +111,6 @@ export function decidirMatch(
   }
 
   return { encontrado: true, funcionarioId: melhor.funcionarioId, distancia: melhor.distancia }
-}
-
-/**
- * A pessoa mostrou EXATAMENTE UM rosto, de frente, sem estar longe demais?
- *
- * Detecção ≠ identificação ≠ liveness — três perguntas diferentes. Isto
- * responde só a primeira, antes de gastar tempo gerando o embedding: mais de
- * um rosto na cena é recusado aqui (não se compara "a pessoa mais central",
- * que abriria brecha pra flagrar quem está atrás por engano).
- */
-export function deteccaoUtilizavel(deteccoes: { score: number }[]): { ok: true } | { ok: false; motivo: 'nenhum_rosto' | 'multiplos_rostos' | 'qualidade_baixa' } {
-  if (!deteccoes.length) return { ok: false, motivo: 'nenhum_rosto' }
-  if (deteccoes.length > 1) return { ok: false, motivo: 'multiplos_rostos' }
-  if (deteccoes[0].score < CONFIANCA_MINIMA_DETECCAO) return { ok: false, motivo: 'qualidade_baixa' }
-  return { ok: true }
 }
 
 export const MENSAGEM_POR_MOTIVO: Record<string, string> = {

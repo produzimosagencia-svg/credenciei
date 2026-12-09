@@ -24,12 +24,6 @@ const supabase = createClient(
 
 export type EtapaPendente = 'entrada' | 'meio' | 'fim'
 
-export const ROTULO_PENDENCIA: Record<EtapaPendente, string> = {
-  entrada: 'Não credenciou a entrada',
-  meio: 'Não registrou o meio',
-  fim: 'Não fez o descredenciamento',
-}
-
 export type Pendencia = {
   funcionarioId: string
   nome: string
@@ -243,12 +237,4 @@ export async function pendenciasDoDia(opcoes: Opcoes): Promise<Pendencia[]> {
   }
 
   return lista
-}
-
-/** Só a contagem por etapa — para cartões e cabeçalhos, sem carregar a lista. */
-export function contarPorEtapa(pendencias: Pendencia[]): Record<EtapaPendente, number> {
-  return pendencias.reduce(
-    (acc, p) => ({ ...acc, [p.etapa]: acc[p.etapa] + 1 }),
-    { entrada: 0, meio: 0, fim: 0 } as Record<EtapaPendente, number>
-  )
 }

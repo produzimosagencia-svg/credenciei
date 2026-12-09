@@ -52,6 +52,3 @@ export const FUNCOES_COMUNS = [
   'Fotógrafo',
   'Filmagem',
 ] as const
-
-/** Só pra checar rápido se um texto já bate com uma função conhecida (case/acento à parte fica no chamador). */
-export const FUNCOES_COMUNS_SET = new Set<string>(FUNCOES_COMUNS)
