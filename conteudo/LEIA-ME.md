@@ -24,6 +24,7 @@ Texto curto: um passo, uma imagem. O usuário não lê até o fim.
 ## Pendências nos guias por causa de ajustes já feitos no sistema
 
 - **Supervisor**: depoimentos (feito em 08/10/2026) e botão do evento no topo (feito). Falta: "Criar Encarregado" agora pede o evento e filtra por setor.
+- **Supervisor (09/12/2026)**: entrou a dúvida rápida "O sistema pede o login toda vez que abro um link" (aviso "Abrir no navegador" quando o link abre dentro do WhatsApp). Falta: refazer o vídeo narrado do guia para incluir essa pergunta.
 - **Operador de portão**: em dia. Conferir se o scanner ou o Registrar ponto mudarem.
 - **Encarregado**: guia pronto (08/10/2026). Conferir se a tela de consulta mudar ou quando o modelo de WhatsApp do Encarregado for aprovado (o texto da mensagem no guia é ilustrativo).
 - **Administrador** (a criar) deve cobrir: botão do evento no topo e "Trocar de perfil"; mais de uma função por CPF; Gestor de credenciamento por organização; "Tirar do setor" (não apaga a conta); excluir a conta só em Acessos, só o master; regra de aviso (não repete mensagem para o mesmo supervisor no mesmo evento); contagem do supervisor como pessoa do setor.

@@ -1,7 +1,9 @@
 'use client'
 import { useState } from 'react'
 import { SignIn1 } from '@/components/ui/modern-stunning-sign-in'
+import AvisoNavegadorInterno from '@/components/AvisoNavegadorInterno'
 import { mensagemAmigavel } from '@/lib/erros'
+import { destinoDepoisDoLogin } from '@/lib/navegador-interno'
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
@@ -9,8 +11,12 @@ export default function LoginPage() {
 
   /*
    * Autentica em /api/auth/login (e-mail ou CPF + senha) e recarrega inteiro
-   * em /admin: recarregar, e não navegar, garante que o cookie de sessão
-   * recém-gravado vale pra primeira renderização do painel.
+   * — recarregar, e não navegar, garante que o cookie de sessão recém-gravado
+   * vale pra primeira renderização do painel.
+   *
+   * Volta para a página que a pessoa tentou abrir (`?next=`, posto pelo
+   * proxy.ts — 09/12/2026): quem tocou no link de um alerta no WhatsApp e
+   * precisou entrar cai na tela do alerta, não no início do painel.
    */
   const entrar = async (usuario: string, senha: string) => {
     setLoading(true)
@@ -28,8 +34,9 @@ export default function LoginPage() {
       setLoading(false)
       return
     }
-    window.location.href = '/admin'
+    const volta = destinoDepoisDoLogin(new URLSearchParams(window.location.search).get('next'))
+    window.location.href = volta ?? '/admin'
   }
 
-  return <SignIn1 onEntrar={entrar} carregando={loading} erro={erro} />
+  return <SignIn1 onEntrar={entrar} carregando={loading} erro={erro} aviso={<AvisoNavegadorInterno className="w-full mb-5" />} />
 }

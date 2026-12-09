@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { AlertTriangle } from 'lucide-react'
 import type { ConviteSupervisorPublico } from '@/lib/supervisor-convite'
 import CartaoDeEntrada from '@/components/ui/CartaoDeEntrada'
+import AvisoNavegadorInterno from '@/components/AvisoNavegadorInterno'
 import FormCriarSenha from './FormCriarSenha'
 
 const DESTAQUE = 'bg-clip-text text-transparent'
@@ -17,6 +18,8 @@ export default function ConteudoCriarSenha({ convite, token }: { convite: Convit
     <CartaoDeEntrada>
       {convite.valido ? (
         <>
+          {/* Criar a senha já no navegador do celular: é lá que o login vai ficar salvo (lib/navegador-interno.ts). */}
+          <AvisoNavegadorInterno className="mb-5" />
           <h1 className="text-white text-[22px] font-extrabold tracking-tight text-center leading-tight">
             {recuperacao
               ? <>Crie sua <span className={DESTAQUE} style={GRADIENTE}>senha nova.</span></>

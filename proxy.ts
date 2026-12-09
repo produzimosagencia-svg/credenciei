@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { loginComVolta } from './lib/navegador-interno'
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -102,9 +103,10 @@ export async function proxy(request: NextRequest) {
   // de acesso continua no admin/layout via getPerfil() (auth.getUser no servidor).
   const { data: { session } } = await supabase.auth.getSession()
 
-  // Sem sessão → login
+  // Sem sessão → login, guardando a página pedida (`?next=`): depois de entrar, a pessoa volta para ela — o link do
+  // alerta no WhatsApp cai na tela do alerta, não no início do painel (09/12/2026, lib/navegador-interno.ts).
   if (!session) {
-    return NextResponse.redirect(new URL('/login', request.url))
+    return NextResponse.redirect(new URL(loginComVolta(pathname, request.nextUrl.search), request.url))
   }
 
   return supabaseResponse

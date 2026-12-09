@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
+import AvisoNavegadorInterno from '@/components/AvisoNavegadorInterno'
 import {
   LogOut, Menu, X, Home, Building2, Users, ScanLine, UserSearch, Sparkles,
   Activity, ClipboardCheck, MessageCircle, FileSpreadsheet, Pencil, Settings, UserCog, UserPlus,
@@ -768,6 +769,8 @@ export default function AppShell({
           <main className="flex-1 min-w-0 p-4 md:px-8 md:pt-7 md:pb-10">
             {/* Publica quem está logado pro tutorial saber de quem é o histórico */}
             <TutorialUsuarioProvider id={perfil.id}>
+              {/* Painel aberto DENTRO do WhatsApp (link de alerta): oferece levar para o navegador do celular. */}
+              <AvisoNavegadorInterno variante="painel" className="mb-4" />
               {children}
             </TutorialUsuarioProvider>
           </main>
