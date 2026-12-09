@@ -1,7 +1,8 @@
 /*
  * NAVEGADOR DE DENTRO DO APLICATIVO (09/12/2026): o link do WhatsApp que abre dentro do WhatsApp perde o login. O
- * sistema reconhece esse navegador, oferece "Abrir no navegador" (Android: intent://; iPhone: x-safari-https://) e,
- * quando precisa pedir login, volta depois para a página do link (`/login?next=`).
+ * sistema reconhece esse navegador e, assim que a página carrega, abre a janela "Abrir no navegador" com UMA ação só
+ * (Android: intent://; iPhone: x-safari-https://). Quando precisa pedir login, volta depois para a página do link
+ * (`/login?next=`).
  *
  * Roda com: node testes/navegador-interno.mjs
  */
@@ -32,11 +33,14 @@ ok(d('whatsappAndroid').interno && d('whatsappAndroid').app === 'whatsapp' && d(
 ok(d('whatsappIphone').interno && d('whatsappIphone').app === 'whatsapp' && d('whatsappIphone').plataforma === 'ios', 'WhatsApp no iPhone')
 ok(d('webviewAndroid').interno && d('webviewAndroid').app === null, 'navegador interno do Android que não diz o nome do aplicativo ("; wv)")')
 ok(d('webviewIphone').interno && d('webviewIphone').plataforma === 'ios', 'navegador interno do iPhone (sem "Safari/" no fim)')
+ok(detectarNavegadorInterno(UA.safariIphone, { pontesDoAplicativo: true }).interno, 'iPhone com user agent IGUAL ao do Safari, mas com as pontes de um aplicativo (o WhatsApp comercial, 09/12/2026)')
 ok(d('instagramAndroid').app === 'instagram' && d('facebookIphone').app === 'facebook' && d('facebookIphone').interno, 'Instagram e Facebook também')
 
 console.log('\n2 · Quem NÃO vê o aviso')
 ok(!d('chromeAndroid').interno, 'Chrome no Android (inclui a aba do Chrome que alguns aplicativos abrem — divide o login com o Chrome)')
 ok(!d('safariIphone').interno && !d('chromeIphone').interno, 'Safari e Chrome no iPhone')
+ok(!detectarNavegadorInterno(UA.chromeIphone, { pontesDoAplicativo: true }).interno && !detectarNavegadorInterno(UA.safariIphone, { pontesDoAplicativo: false }).interno, 'Chrome do iPhone (que também tem pontes) e Safari sem pontes: não — no Safari a janela abriria o próprio Safari, um vai e volta')
+ok(!detectarNavegadorInterno(UA.chromeAndroid, { pontesDoAplicativo: true }).interno, 'as pontes só contam no iPhone')
 ok(!d('computador').interno && d('computador').plataforma === 'outro', 'computador')
 ok(!detectarNavegadorInterno('').interno && !detectarNavegadorInterno(null).interno, 'sem user agent: não mostra nada')
 const aviso = ler('components/AvisoNavegadorInterno.tsx')
@@ -58,16 +62,22 @@ ok(paginaParaAbrir('https://credenciei.com.br/login?next=%2Fadmin%2Feventos%2Fab
 ok(paginaParaAbrir('https://credenciei.com.br/login?next=https%3A%2F%2Fgolpe.com') === 'https://credenciei.com.br/login?next=https%3A%2F%2Fgolpe.com', '…mas nunca outro site')
 ok(paginaParaAbrir('https://credenciei.com.br/supervisor/criar-senha/abc') === 'https://credenciei.com.br/supervisor/criar-senha/abc', 'fora do login, abre a própria página (o link de criar senha só vale quando a senha é criada)')
 
-console.log('\n5 · Onde o aviso aparece')
+console.log('\n5 · A janela')
 const proxy = ler('proxy.ts')
 ok(/NextResponse\.redirect\(new URL\(loginComVolta\(pathname, request\.nextUrl\.search\), request\.url\)\)/.test(proxy), 'proxy: sem sessão vai para o login COM a página pedida')
 const login = ler('app/login/page.tsx')
 ok(/destinoDepoisDoLogin\(new URLSearchParams\(window\.location\.search\)\.get\('next'\)\)/.test(login) && /window\.location\.href = volta \?\? '\/admin'/.test(login), 'login: depois de entrar, vai para o ?next (conferido) ou para /admin')
-const signin = ler('components/ui/modern-stunning-sign-in.tsx')
-ok(/aviso=\{<AvisoNavegadorInterno className="w-full mb-5" \/>\}/.test(login) && /\n\s*\{aviso\}\n\s*<h1/.test(signin) && !/<div[^>]*>\{aviso\}<\/div>/.test(signin), 'login: aviso no topo do cartão, sem invólucro (fora do WhatsApp não sobra espaço vazio)')
-ok(/<AvisoNavegadorInterno className="mb-5" \/>/.test(ler('app/supervisor/criar-senha/[token]/ConteudoCriarSenha.tsx')), 'criar senha do supervisor: aviso antes do formulário')
-ok(/<AvisoNavegadorInterno variante="painel" className="mb-4" \/>/.test(ler('components/AppShell.tsx')), 'painel: aviso no topo do conteúdo')
+ok(/<AvisoNavegadorInterno \/>\s*<SignIn1 /.test(login) && !/aviso/.test(ler('components/ui/modern-stunning-sign-in.tsx')), 'login: a janela junto da tela de entrada (o cartão não mudou)')
+ok(/<AvisoNavegadorInterno \/>/.test(ler('app/supervisor/criar-senha/[token]/ConteudoCriarSenha.tsx')) && /<AvisoNavegadorInterno \/>/.test(ler('components/AppShell.tsx')), 'criar senha do supervisor e painel também')
+ok(/role="dialog" aria-modal="true"/.test(aviso) && /fixed inset-0 z-\[100\]/.test(aviso), 'é uma janela sobre a tela inteira, já ao carregar')
+ok(/createPortal\(/.test(aviso) && /document\.body/.test(aviso), 'desenhada no <body> (o desfoque do cartão de login prenderia um fixed dentro dele)')
+const antesDaFalha = aviso.slice(aviso.indexOf('role="dialog"'), aviso.indexOf("{(fase === 'falhou' || !link) && ("))
+ok(!/Cancelar|Continuar aqui|Agora não/i.test(antesDaFalha) && /Abrir no \$\{nomeNavegador\}/.test(antesDaFalha), 'uma ação só: "Abrir no navegador/Safari" — sem Cancelar')
+ok(/const ESPERA_MS = 2500/.test(aviso) && /if \(!saiuDaTela\.current\) setFase\(f => \(f === 'abrindo' \? 'falhou' : f\)\)/.test(aviso) && /Continuar aqui mesmo/.test(aviso.slice(aviso.indexOf("{(fase === 'falhou' || !link) && ("))), 'só se o celular não abrir: caminho manual, Copiar link e "Continuar aqui mesmo" (ninguém fica preso)')
+ok(/visibilityState === 'hidden'\) saiuDaTela\.current = true/.test(aviso) && /Pronto, abriu no/.test(aviso), 'abriu no navegador e a pessoa voltou ao WhatsApp: "Pronto, abriu" (não pede de novo)')
+ok(/CHAVE_TENTOU/.test(aviso) && /useState<'pronto' \| 'abrindo' \| 'falhou' \| 'saiu'>\(\(\) => \(tentouHaPouco\(\) \? 'falhou' : 'pronto'\)\)/.test(aviso), 'voltou de uma página de erro depois de tocar: já cai no "Não abriu?" (sem vai e volta)')
 ok(/useSyncExternalStore\(nadaMuda, lerAmbiente, \(\) => '' as const\)/.test(aviso), 'no servidor não desenha nada (sem diferença na hidratação)')
+ok(/toques\.length >= 5/.test(aviso) && /Pontes do aplicativo/.test(aviso), 'cinco toques mostram o diagnóstico (como o navegador se identificou)')
 
 console.log(falhas ? `\n\x1b[31m${falhas} falha(s)\x1b[0m` : '\n\x1b[32mTudo certo.\x1b[0m')
 process.exit(falhas ? 1 : 0)

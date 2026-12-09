@@ -769,8 +769,8 @@ export default function AppShell({
           <main className="flex-1 min-w-0 p-4 md:px-8 md:pt-7 md:pb-10">
             {/* Publica quem está logado pro tutorial saber de quem é o histórico */}
             <TutorialUsuarioProvider id={perfil.id}>
-              {/* Painel aberto DENTRO do WhatsApp (link de alerta): oferece levar para o navegador do celular. */}
-              <AvisoNavegadorInterno variante="painel" className="mb-4" />
+              {/* Painel aberto DENTRO do WhatsApp (link de alerta): a janela leva para o navegador do celular. */}
+              <AvisoNavegadorInterno />
               {children}
             </TutorialUsuarioProvider>
           </main>

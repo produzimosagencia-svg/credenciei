@@ -28,12 +28,10 @@ const CAMPO =
   // o fundo escuro e o texto branco também nesse estado.
   '[&:-webkit-autofill]:[-webkit-text-fill-color:#fff] [&:-webkit-autofill]:[box-shadow:0_0_0_1000px_#1c1a19_inset] [&:-webkit-autofill]:[caret-color:#fff]'
 
-export function SignIn1({ onEntrar, carregando, erro, aviso }: {
+export function SignIn1({ onEntrar, carregando, erro }: {
   onEntrar: (usuario: string, senha: string) => void
   carregando?: boolean
   erro?: string
-  /** Vai no topo do cartão, antes do título (ex.: "Abra no navegador do celular" — components/AvisoNavegadorInterno). */
-  aviso?: React.ReactNode
 }) {
   const [usuario, setUsuario] = useState('')
   const [senha, setSenha] = useState('')
@@ -55,8 +53,6 @@ export function SignIn1({ onEntrar, carregando, erro, aviso }: {
 
       {/* Cartão de vidro */}
       <div className="relative z-0 w-full max-w-sm md:max-w-md md:flex-none rounded-[28px] bg-gradient-to-b from-white/[.08] to-white/[.02] border border-white/10 backdrop-blur-sm shadow-[0_40px_100px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.08)] pt-16 md:pt-10 px-8 md:px-10 pb-8 md:pb-10 flex flex-col items-center">
-        {/* Sem invólucro: o aviso some sozinho fora do navegador interno, e um invólucro vazio deixaria o espaço. */}
-        {aviso}
         <h1 className="text-white text-[22px] font-extrabold tracking-tight text-center leading-tight">
           Toda a equipe do seu evento, <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(135deg,#FF8A4C,#FF4A0F 55%,#E9C58A)' }}>credenciada.</span>
         </h1>

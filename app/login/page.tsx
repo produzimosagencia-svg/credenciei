@@ -38,5 +38,11 @@ export default function LoginPage() {
     window.location.href = volta ?? '/admin'
   }
 
-  return <SignIn1 onEntrar={entrar} carregando={loading} erro={erro} aviso={<AvisoNavegadorInterno className="w-full mb-5" />} />
+  // A janela "Abrir no navegador" só aparece dentro do WhatsApp (e se desenha sobre a tela inteira).
+  return (
+    <>
+      <AvisoNavegadorInterno />
+      <SignIn1 onEntrar={entrar} carregando={loading} erro={erro} />
+    </>
+  )
 }

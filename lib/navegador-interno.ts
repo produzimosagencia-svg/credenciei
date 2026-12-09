@@ -26,8 +26,18 @@ export type Deteccao = {
   app: AppDeOrigem | null
 }
 
-/** Reconhece o navegador de dentro de um aplicativo pelo user agent. */
-export function detectarNavegadorInterno(userAgent: string | null | undefined): Deteccao {
+export type SinaisDoNavegador = {
+  /**
+   * `window.webkit.messageHandlers` existe: a página está num WKWebView de um aplicativo, que conversa com ele. O
+   * Safari (e a janela do Safari que alguns aplicativos abrem) não expõe isso. Pega o navegador interno do iPhone que
+   * se apresenta com o user agent IGUAL ao do Safari — o WhatsApp, 09/12/2026: o link da conta comercial abriu dentro
+   * dele e o aviso não apareceu.
+   */
+  pontesDoAplicativo?: boolean
+}
+
+/** Reconhece o navegador de dentro de um aplicativo pelo user agent (e, no iPhone, pelos sinais da página). */
+export function detectarNavegadorInterno(userAgent: string | null | undefined, sinais: SinaisDoNavegador = {}): Deteccao {
   const ua = String(userAgent ?? '')
   const plataforma: Plataforma = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/i.test(ua) ? 'ios' : 'outro'
 
@@ -43,8 +53,12 @@ export function detectarNavegadorInterno(userAgent: string | null | undefined): 
   // iPhone: todo navegador de verdade (Safari, Chrome, Firefox, Edge) termina com "Safari/…"; o WebView de um
   // aplicativo não. O site salvo na tela inicial também não — quem chama descarta esse caso (`instalado`).
   const webviewIos = plataforma === 'ios' && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua)
+  // iPhone com user agent de Safari, mas com as "pontes" de um aplicativo. Chrome, Firefox, Edge e Opera do iPhone
+  // também são aplicativos com pontes — e são navegadores de verdade: ficam de fora pelo nome.
+  const navegadorDeVerdadeIos = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\//i.test(ua)
+  const pontesIos = plataforma === 'ios' && sinais.pontesDoAplicativo === true && !navegadorDeVerdadeIos
 
-  return { interno: app !== null || webviewAndroid || webviewIos, plataforma, app }
+  return { interno: app !== null || webviewAndroid || webviewIos || pontesIos, plataforma, app }
 }
 
 /**

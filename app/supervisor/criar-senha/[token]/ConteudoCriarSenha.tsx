@@ -19,7 +19,7 @@ export default function ConteudoCriarSenha({ convite, token }: { convite: Convit
       {convite.valido ? (
         <>
           {/* Criar a senha já no navegador do celular: é lá que o login vai ficar salvo (lib/navegador-interno.ts). */}
-          <AvisoNavegadorInterno className="mb-5" />
+          <AvisoNavegadorInterno />
           <h1 className="text-white text-[22px] font-extrabold tracking-tight text-center leading-tight">
             {recuperacao
               ? <>Crie sua <span className={DESTAQUE} style={GRADIENTE}>senha nova.</span></>
