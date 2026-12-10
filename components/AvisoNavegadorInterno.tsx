@@ -17,8 +17,9 @@ import { detectarNavegadorInterno, linkParaONavegador, paginaParaAbrir, type Pla
  * não aparece nada (no Safari, o botão abriria o próprio Safari de novo — a pessoa ficaria num vai e volta). Fica no
  * login, na criação de senha do supervisor e no painel.
  *
- * DIAGNÓSTICO: cinco toques seguidos em qualquer lugar da página mostram como o navegador se identificou — é o que
- * diz por que a janela apareceu (ou não) num celular que a gente não tem na mão.
+ * SEM PAINEL ESCONDIDO (Juan, 10/12/2026): havia um diagnóstico que abria com cinco cliques seguidos em qualquer lugar
+ * da página. No computador, clicar algumas vezes num título já chegava lá, e cliente e supervisor viam um quadro preto
+ * com a identificação do navegador — parecia erro ou vazamento. Saiu: nada nesta tela aparece fora do WhatsApp.
  */
 
 const CHAVE_FECHADO = 'credenciei-aviso-navegador-fechado'
@@ -52,37 +53,13 @@ function lerAmbiente(): '' | Plataforma {
   return d.interno ? d.plataforma : ''
 }
 
-function textoDoDiagnostico(): string {
-  const d = detectarNavegadorInterno(navigator.userAgent, { pontesDoAplicativo: pontesDoAplicativo() })
-  return [
-    `Navegador: ${navigator.userAgent}`,
-    `Dentro de aplicativo: ${d.interno ? 'sim' : 'não'} · ${d.plataforma}${d.app ? ` · ${d.app}` : ''}`,
-    `Pontes do aplicativo: ${pontesDoAplicativo() ? 'sim' : 'não'}`,
-    `Tela inicial: ${(navigator as Navigator & { standalone?: boolean }).standalone === true ? 'sim' : 'não'}`,
-    `Veio de: ${document.referrer || '—'}`,
-  ].join('\n')
-}
-
 export default function AvisoNavegadorInterno() {
   const plataforma = useSyncExternalStore(nadaMuda, lerAmbiente, () => '' as const)
   const [fechado, setFechado] = useState(false)
   /** 'pronto' = esperando o toque; 'abrindo' = tocou; 'falhou' = continuou aqui; 'saiu' = o navegador abriu e a pessoa voltou. */
   const [fase, setFase] = useState<'pronto' | 'abrindo' | 'falhou' | 'saiu'>(() => (tentouHaPouco() ? 'falhou' : 'pronto'))
   const [copiado, setCopiado] = useState(false)
-  const [diagnostico, setDiagnostico] = useState<string | null>(null)
   const saiuDaTela = useRef(false)
-
-  // Cinco toques em até 3 segundos: mostra o diagnóstico.
-  useEffect(() => {
-    let toques: number[] = []
-    const contar = () => {
-      const agora = Date.now()
-      toques = [...toques.filter(t => agora - t < 3000), agora]
-      if (toques.length >= 5) { toques = []; setDiagnostico(textoDoDiagnostico()) }
-    }
-    document.addEventListener('click', contar)
-    return () => document.removeEventListener('click', contar)
-  }, [])
 
   // O navegador abriu: esta tela (a do WhatsApp) fica escondida. Quando a pessoa volta, ela já sabe que deu certo.
   useEffect(() => {
@@ -103,18 +80,8 @@ export default function AvisoNavegadorInterno() {
     } catch { /* sem permissão para copiar: o caminho manual continua na tela */ }
   }
 
-  const painelDiagnostico = diagnostico && (
-    <div className="fixed inset-x-3 bottom-3 z-[110] rounded-xl bg-black/90 text-white text-[11px] leading-snug p-3 shadow-2xl">
-      <pre className="whitespace-pre-wrap break-all font-mono">{diagnostico}</pre>
-      <div className="flex gap-3 mt-2">
-        <button type="button" onClick={() => copiar(diagnostico)} className="underline">{copiado ? 'Copiado' : 'Copiar'}</button>
-        <button type="button" onClick={() => setDiagnostico(null)} className="underline">Fechar</button>
-      </div>
-    </div>
-  )
-
   // Direto no <body>: o cartão do login tem desfoque (backdrop-filter), e isso prende um `fixed` dentro do cartão.
-  if (!plataforma || fechado) return painelDiagnostico ? createPortal(painelDiagnostico, document.body) : null
+  if (!plataforma || fechado) return null
 
   const pagina = paginaParaAbrir(window.location.href)
   const link = linkParaONavegador(pagina, plataforma)
@@ -136,7 +103,6 @@ export default function AvisoNavegadorInterno() {
   }
 
   return createPortal(
-    <>
       <div role="dialog" aria-modal="true" aria-labelledby="abrir-navegador-titulo"
         className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-5">
         <div className="w-full max-w-sm rounded-3xl bg-[#1c1a19] border border-white/10 shadow-2xl px-6 py-7 text-center">
@@ -177,9 +143,7 @@ export default function AvisoNavegadorInterno() {
             </div>
           )}
         </div>
-      </div>
-      {painelDiagnostico}
-    </>,
+      </div>,
     document.body,
   )
 }

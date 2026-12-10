@@ -77,7 +77,7 @@ ok(/const ESPERA_MS = 2500/.test(aviso) && /if \(!saiuDaTela\.current\) setFase\
 ok(/visibilityState === 'hidden'\) saiuDaTela\.current = true/.test(aviso) && /Pronto, abriu no/.test(aviso), 'abriu no navegador e a pessoa voltou ao WhatsApp: "Pronto, abriu" (não pede de novo)')
 ok(/CHAVE_TENTOU/.test(aviso) && /useState<'pronto' \| 'abrindo' \| 'falhou' \| 'saiu'>\(\(\) => \(tentouHaPouco\(\) \? 'falhou' : 'pronto'\)\)/.test(aviso), 'voltou de uma página de erro depois de tocar: já cai no "Não abriu?" (sem vai e volta)')
 ok(/useSyncExternalStore\(nadaMuda, lerAmbiente, \(\) => '' as const\)/.test(aviso), 'no servidor não desenha nada (sem diferença na hidratação)')
-ok(/toques\.length >= 5/.test(aviso) && /Pontes do aplicativo/.test(aviso), 'cinco toques mostram o diagnóstico (como o navegador se identificou)')
+ok(!/toques/.test(aviso) && !/diagnostico/i.test(aviso.replace(/\/\*[\s\S]*?\*\//g, '')) && !/addEventListener\('click'/.test(aviso), 'nenhum painel escondido: clique nenhum abre diagnóstico (Juan, 10/12/2026)')
 
 console.log(falhas ? `\n\x1b[31m${falhas} falha(s)\x1b[0m` : '\n\x1b[32mTudo certo.\x1b[0m')
 process.exit(falhas ? 1 : 0)
