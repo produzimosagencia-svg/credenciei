@@ -380,6 +380,30 @@ async function fluxosLigados(): Promise<Record<string, boolean>> {
 const desligado = (fluxos: Record<string, boolean>, chave: string) => fluxos[chave] === false
 
 /**
+ * REFORÇO DE SAÍDA LIGADO SÓ PARA UM EVENTO (Juan, 10/12/2026 — BOOM RAP: "pode ativar a de lembrete de bater
+ * saída DO BOOMRAP").
+ *
+ * Duas regras normais impediriam este lembrete:
+ * - o fluxo 'reforco' está desligado no geral (corte de custo do mesmo dia);
+ * - o evento tem batida livre, e na batida livre lembrete e reforço não saem (ver `diaComTrava`).
+ *
+ * Quem está nesta lista recebe só o reforço de SAÍDA, no dia principal, 30 min antes do fim da janela de saída, e
+ * só se bateu a entrada e ainda não bateu a saída (`devoEnviar`). Entrada e meio continuam seguindo o fluxo geral.
+ *
+ * Mora em `sistema_estado` ('reforco_saida_eventos' = { [eventoId]: true }), separado de 'fluxos', porque salvar
+ * a tela de fluxos reescreve aquela chave inteira e apagaria a exceção. Não tem tela: liga e desliga pelo banco.
+ */
+async function reforcoSaidaLigadoNoEvento(eventoId: string): Promise<boolean> {
+  try {
+    const { data } = await supabase
+      .from('sistema_estado').select('valor').eq('chave', 'reforco_saida_eventos').maybeSingle()
+    return ((data?.valor ?? {}) as Record<string, boolean>)[eventoId] === true
+  } catch {
+    return false
+  }
+}
+
+/**
  * Este dia tem um horário de verdade combinado — não o padrão genérico que
  * `horariosEsperados` usa quando ninguém configurou nada?
  *
@@ -517,7 +541,9 @@ export async function sincronizarAgendamentos(eventoId: string, opcoes: { funcio
   const soFuncionarioId = opcoes.funcionarioId
   const { data: evento } = await supabase
     .from('eventos')
-    .select('id, nome, msg_pre_evento_envio, data_inicio, data_fim, janela_entrada_inicio, janela_entrada_fim, janela_meio_inicio, janela_meio_fim, janela_fim_inicio, janela_fim_fim')
+    // `batida_livre` precisa vir: sem ele, `livre` (mais abaixo) era sempre false e a fila ganhava reforço em
+    // evento de batida livre — barrado só no envio, mas ocupando a fila.
+    .select('id, nome, msg_pre_evento_envio, data_inicio, data_fim, janela_entrada_inicio, janela_entrada_fim, janela_meio_inicio, janela_meio_fim, janela_fim_inicio, janela_fim_fim, batida_livre')
     .eq('id', eventoId)
     .single()
   if (!evento) return
@@ -604,6 +630,7 @@ export async function sincronizarAgendamentos(eventoId: string, opcoes: { funcio
   const agora = Date.now()
   const PLACEHOLDER = '(gerado no momento do envio)'
   const fluxos = await fluxosLigados()
+  const saidaLigadaNoEvento = await reforcoSaidaLigadoNoEvento(eventoId)
   const dias = await diasDaOperacao(evento as EventoJanelas & { id: string })
   const diaPrincipal = diaBRT(evento.data_inicio as string)
   const horaAvisoDia = await horaDoAvisoDoDia(eventoId)
@@ -799,7 +826,9 @@ export async function sincronizarAgendamentos(eventoId: string, opcoes: { funcio
           'sem_registro')
       }
 
-      if (diaComTrava && esperado.fim && prazoSaidaReal && !desligado(fluxos, 'reforco')) {
+      // Reforço de saída: pela regra geral, ou porque este evento ligou só ele (`reforcoSaidaLigadoNoEvento`).
+      const reforcoSaida = saidaLigadaNoEvento ? ehPrincipal : (diaComTrava && !desligado(fluxos, 'reforco'))
+      if (reforcoSaida && esperado.fim && prazoSaidaReal) {
         agendarFunc(func.id, func.telefone, 'reforco_fim', dia.data,
           new Date(new Date(esperado.fimLimite).getTime() - ANTECEDENCIA_REFORCO_MINUTOS * 60_000).toISOString(),
           'sem_registro')
@@ -1716,9 +1745,11 @@ async function montarEnvioTemplate(msg: MensagemClaimada): Promise<{ template: s
         .order('turno').limit(1)
       const ehPrincipal = dia?.[0]?.tipo === 'principal'
       const livre = (evento as { batida_livre?: boolean | null }).batida_livre === true
-      // Mesma régua do agendamento: só o dia principal, sem batida livre.
+      // Mesma régua do agendamento: só o dia principal, sem batida livre — ou o reforço de saída que o evento
+      // ligou à parte (`reforcoSaidaLigadoNoEvento`), que vale mesmo com batida livre.
       const diaComTrava = ehPrincipal && !livre
-      if (!diaComTrava) return null
+      const saidaDoEvento = msg.tipo === 'reforco_fim' && ehPrincipal && await reforcoSaidaLigadoNoEvento(msg.evento_id)
+      if (!diaComTrava && !saidaDoEvento) return null
 
       // Lembrete e reforço de entrada/saída sem prazo de verdade (janela
       // aberta, sem fim) não saem: o texto imprimiria o 12:00/23:59 genérico
