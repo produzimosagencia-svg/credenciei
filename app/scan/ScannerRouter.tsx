@@ -33,6 +33,7 @@ function modoDoEvento(metodo: string | undefined): Modo {
  */
 export default function ScannerRouter({
   eventos, initialEventoId, metodosPorEvento, subeventosPorEvento = {}, noPainel = false, portaoNome = null, ehMasterOperador = false,
+  eventosComLocal,
 }: {
   eventos: Evento[]
   initialEventoId?: string
@@ -46,6 +47,8 @@ export default function ScannerRouter({
   portaoNome?: string | null
   /** Master (e sócios com o mesmo acesso): ver o comentário acima. */
   ehMasterOperador?: boolean
+  /** Eventos com local no mapa — só neles o leitor exige a localização do operador. Ausente = todos (o de antes). */
+  eventosComLocal?: string[]
 }) {
   // Vazio = ainda não escolhido, força o passo 1. Só nasce já preenchido
   // quando só existe UM evento possível, ou quando a navegação já veio
@@ -166,6 +169,7 @@ export default function ScannerRouter({
           aoTrocarParaQr={() => setModo('qr')}
           portaoNome={portaoNome}
           subeventosPorEvento={subeventosPorEvento}
+          localizacaoAtiva={!eventosComLocal || eventosComLocal.includes(eventoAtivo)}
         />
       </div>
     )
@@ -183,6 +187,7 @@ export default function ScannerRouter({
         aoTrocarEvento={abrirEscolhaEvento}
         noPainel={noPainel}
         subeventosPorEvento={subeventosPorEvento}
+        localizacaoAtiva={!eventosComLocal || eventosComLocal.includes(eventoAtivo)}
       />
       {/*
         * "Usar reconhecimento facial" — só faz sentido oferecer aqui quando

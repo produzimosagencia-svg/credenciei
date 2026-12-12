@@ -4,7 +4,7 @@ import { getPerfil, eventosEscaneaveis, supabaseAdmin } from '@/lib/supabase-ser
 import { podeEscanear, ehMaster } from '@/lib/permissions'
 import { PageHeader, Secao, EmptyState } from '@/components/ui/Superficie'
 import ScannerRouter from '@/app/scan/ScannerRouter'
-import { eventosComAreaNoScanner } from '@/lib/internos-servidor'
+import { eventosComAreaNoScanner, eventosComLocalNoMapa } from '@/lib/internos-servidor'
 
 export const revalidate = 0
 
@@ -62,6 +62,8 @@ export default async function ScannerNoPainelPage({
     const comArea = await eventosComAreaNoScanner(eventos.map(e => e.id))
     for (const id of Object.keys(subeventosPorEvento)) if (!comArea.has(id)) delete subeventosPorEvento[id]
   }
+  // Só evento com local no mapa exige a localização do operador (ver `eventosComLocalNoMapa`).
+  const eventosComLocal = [...await eventosComLocalNoMapa(eventos.map(e => e.id))]
 
   return (
     <div className="space-y-5">
@@ -82,6 +84,7 @@ export default async function ScannerNoPainelPage({
           subeventosPorEvento={subeventosPorEvento}
           portaoNome={(perfil as { portao_nome?: string | null }).portao_nome ?? null}
           ehMasterOperador={ehMaster(perfil.role)}
+          eventosComLocal={eventosComLocal}
           noPainel
         />
       )}

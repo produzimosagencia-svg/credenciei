@@ -256,9 +256,12 @@ export default function ScannerView({
   noPainel = false,
   subeventosPorEvento = {},
   aoTrocarEvento,
+  localizacaoAtiva = true,
 }: {
   eventos: Evento[]
   initialEventoId?: string
+  /** O evento tem local no mapa? Sem local, o leitor não pede nem exige a localização do operador (ver `useLocalizacaoOperador`). */
+  localizacaoAtiva?: boolean
   /** Dentro do painel (/admin/scanner), que tem tema claro e escuro — o
    *  seletor usa o estilo do painel em vez do fixo da tela preta do portão. */
   noPainel?: boolean
@@ -282,8 +285,8 @@ export default function ScannerView({
   const subeventosDoEvento = subeventosPorEvento[eventoId] ?? []
   // Sem internet, a leitura fica guardada no aparelho e sobe sozinha depois (Juan, 18/10/2026) — ver lib/fila-offline.ts.
   const fila = useFilaSemInternet(eventoId)
-  // Localização do aparelho do operador: obrigatória, vai junto em cada leitura (ver components/LocalizacaoOperador).
-  const localizacao = useLocalizacaoOperador()
+  // Localização do aparelho do operador: obrigatória quando o evento tem local no mapa, vai junto em cada leitura (ver components/LocalizacaoOperador).
+  const localizacao = useLocalizacaoOperador(localizacaoAtiva)
 
   /*
    * "Qual área você vai atuar?" (Vital, 01/10/2026) — multi-seleção, salva

@@ -168,10 +168,12 @@ const VISUAL: Record<Categoria, { fundo: string; icone: string; titulo: string }
 type Origem = { tipo: 'rosto'; descritor: number[] } | { tipo: 'qr'; texto: string }
 
 export default function FaceScannerView({
-  eventos, initialEventoId, aoTrocarParaQr, portaoNome = null, subeventosPorEvento = {}, aoTrocarEvento,
+  eventos, initialEventoId, aoTrocarParaQr, portaoNome = null, subeventosPorEvento = {}, aoTrocarEvento, localizacaoAtiva = true,
 }: {
   eventos: Evento[]
   initialEventoId?: string
+  /** O evento tem local no mapa? Sem local, o leitor não pede nem exige a localização do operador (ver `useLocalizacaoOperador`). */
+  localizacaoAtiva?: boolean
   /** Pra resolver um caso na hora — o pai decide o que mostrar (volta pro QR, MESMO evento). */
   aoTrocarParaQr: () => void
   /** Nome do portão deste totem (ex.: "Entrada VIP") — ver `perfis.portao_nome`. */
@@ -187,7 +189,7 @@ export default function FaceScannerView({
   const [eventoId] = useState(initialEventoId ?? eventos[0]?.id ?? '')
   const subeventosDoEvento = subeventosPorEvento[eventoId] ?? []
   // Localização do aparelho do operador: obrigatória, vai junto em cada leitura (ver components/LocalizacaoOperador).
-  const localizacao = useLocalizacaoOperador()
+  const localizacao = useLocalizacaoOperador(localizacaoAtiva)
 
   // "Qual área você vai atuar?" (Vital, 01/10/2026) — ver o comentário
   // completo em `ScannerView.tsx`; mesma chave de aparelho, mesma lógica.

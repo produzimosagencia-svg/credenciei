@@ -37,7 +37,18 @@ ok((acoes.match(/marcarLocalDaBatida\(/g) ?? []).length >= 3, 'scanner/rosto e R
 ok(/latitude\|longitude\|precisao_m\|distancia_m\|fora_do_local/.test(acoes), 'sem a migração, a leitura grava como antes')
 for (const [arq, nome] of [['app/scan/ScannerView.tsx', 'leitor de QR'], ['app/scan/FaceScannerView.tsx', 'leitor de rosto'], ['app/admin/localizar/LocalizarFuncionario.tsx', 'Registro de ponto']]) {
   const t = ler(arq)
-  ok(/useLocalizacaoOperador\(\)/.test(t) && /<BloqueioSemLocalizacao/.test(t), `${nome}: localização obrigatória (sem ela, aviso e leitor bloqueado)`)
+  ok(/useLocalizacaoOperador\(localizacaoAtiva\)/.test(t) && /<BloqueioSemLocalizacao/.test(t), `${nome}: localização obrigatória quando o evento tem local no mapa (sem ela, aviso e leitor bloqueado)`)
+}
+// Evento SEM local no mapa: o leitor não pede nem trava pela localização (Juan, 12/12/2026, BOOM RAP).
+{
+  const hook = ler('components/LocalizacaoOperador.tsx')
+  ok(/export function useLocalizacaoOperador\(ativa = true\)/.test(hook) && /if \(!ativa\) return/.test(hook) && /const bloqueado = ativa && /.test(hook), 'sem local no mapa: o leitor não pede GPS e não bloqueia')
+  const internos = ler('lib/internos-servidor.ts')
+  ok(/export async function eventosComLocalNoMapa/.test(internos) && /local_latitude != null && e\.local_longitude != null/.test(internos), 'só evento com latitude e longitude no mapa exige a localização')
+  const router = ler('app/scan/ScannerRouter.tsx')
+  ok((router.match(/localizacaoAtiva=\{!eventosComLocal \|\| eventosComLocal\.includes\(eventoAtivo\)\}/g) ?? []).length === 2, 'QR e rosto recebem a regra do evento escolhido')
+  for (const pg of ['app/scan/page.tsx', 'app/admin/scanner/page.tsx']) ok(/eventosComLocal=\{eventosComLocal\}/.test(ler(pg)), `${pg}: passa os eventos com local ao leitor`)
+  ok(/localizacaoAtiva=\{localizacaoAtiva\}/.test(ler('app/admin/localizar/page.tsx')), 'Registro de ponto recebe a regra do evento')
 }
 ok(!/useLocalizacaoOperador|BloqueioSemLocalizacao/.test(ler('app/credential/[token]/page.tsx') + ler('app/credential/[token]/CheckinPresenca.tsx')), 'a credencial do colaborador não mostra nenhum aviso de localização')
 ok(/ehMaster\(perfil\.role\) \|\| perfil\.role === 'admin'/.test(ler('app/admin/eventos/[id]/fornecedor/[fid]/page.tsx')), '"fora do local" só aparece para admin/master')

@@ -55,12 +55,17 @@ function mascarar(valor: string): string {
   return /^[\d.\-\s]*$/.test(valor) ? formatCpf(valor) : valor
 }
 
-export default function LocalizarFuncionario({ eventoId, soMeio = false }: { eventoId: string; soMeio?: boolean }) {
+export default function LocalizarFuncionario({ eventoId, soMeio = false, localizacaoAtiva = true }: {
+  eventoId: string
+  soMeio?: boolean
+  /** O evento tem local no mapa? Sem local, não pede nem exige a localização do operador (ver `useLocalizacaoOperador`). */
+  localizacaoAtiva?: boolean
+}) {
   /*
    * Localização do aparelho de quem tira a foto: OBRIGATÓRIA (pedido do Juan, 08/10/2026) — antes era "se o
    * aparelho deixar". Vai junto do registro e marca, internamente, se foi feito fora do local do evento.
    */
-  const localizacao = useLocalizacaoOperador()
+  const localizacao = useLocalizacaoOperador(localizacaoAtiva)
   const [termo, setTermo] = useState('')
   const [func, setFunc] = useState<FuncionarioLocalizado | null>(null)
   const [candidatos, setCandidatos] = useState<CandidatoLocalizado[] | null>(null)

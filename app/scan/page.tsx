@@ -2,7 +2,7 @@ import { getPerfil, eventosEscaneaveis, meuSetor, supabaseAdmin } from '@/lib/su
 import { redirect } from 'next/navigation'
 import { podeEscanear, podeGerenciarEventos, podeAcompanhar } from '@/lib/permissions'
 import ScannerRouter from './ScannerRouter'
-import { eventosComAreaNoScanner, tutorialHabilitadoNoEvento } from '@/lib/internos-servidor'
+import { eventosComAreaNoScanner, eventosComLocalNoMapa, tutorialHabilitadoNoEvento } from '@/lib/internos-servidor'
 import { QrCode, Users, ClipboardCheck } from 'lucide-react'
 import Link from 'next/link'
 import TutorialProvider from '@/components/tutorial/TutorialProvider'
@@ -104,6 +104,8 @@ export default async function ScanPage({
    * ligado por padrão — é o lado seguro: nenhum evento perde o tutorial sem querer).
    */
   const tutorialDoEvento = eventos?.length === 1 ? await tutorialHabilitadoNoEvento(eventos[0].id) : true
+  // Só evento com local no mapa exige a localização do operador (ver `eventosComLocalNoMapa`).
+  const eventosComLocal = [...await eventosComLocalNoMapa((eventos ?? []).map(e => e.id))]
 
   return (
     <TutorialProvider tutorial={TUTORIAL} ativo={!ehMaster(perfil.role) && tutorialDoEvento}>
@@ -171,6 +173,7 @@ export default async function ScanPage({
           subeventosPorEvento={subeventosPorEvento}
           portaoNome={(perfil as { portao_nome?: string | null }).portao_nome ?? null}
           ehMasterOperador={ehMaster(perfil.role)}
+          eventosComLocal={eventosComLocal}
         />
       )}
     </div>

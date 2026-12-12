@@ -17,13 +17,20 @@ type Estado = 'carregando' | 'ok' | 'negada' | 'indisponivel'
 
 const VALIDADE_MS = 2 * 60 * 1000
 
-export function useLocalizacaoOperador() {
+/**
+ * `ativa` = o evento TEM local no mapa (Editar evento). Sem local, não há contra o que comparar — o servidor já não
+ * recusa batida nenhuma por localização (`localDoEvento` nulo) — então o leitor também não pede GPS nem trava
+ * (Juan, 12/12/2026, BOOM RAP: "desativa a localização… vai dar problema"). Desligar a localização de um evento =
+ * apagar o local dele no mapa.
+ */
+export function useLocalizacaoOperador(ativa = true) {
   const [estado, setEstado] = useState<Estado>('carregando')
   const [jaTeveSinal, setJaTeveSinal] = useState(false)
   const ultima = useRef<{ pos: PosicaoOperador; em: number } | null>(null)
   const [tentativa, setTentativa] = useState(0)
 
   useEffect(() => {
+    if (!ativa) return
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       const t = setTimeout(() => setEstado('indisponivel'), 0)
       return () => clearTimeout(t)
@@ -38,7 +45,7 @@ export function useLocalizacaoOperador() {
       { enableHighAccuracy: true, maximumAge: 30_000, timeout: 20_000 },
     )
     return () => navigator.geolocation.clearWatch(id)
-  }, [tentativa])
+  }, [tentativa, ativa])
 
   /** A posição mais recente (até 2 min), ou `null`. Leitura com GPS momentaneamente sem sinal segue — o servidor marca "sem localização". */
   const atual = useCallback((): PosicaoOperador | null => {
@@ -52,7 +59,7 @@ export function useLocalizacaoOperador() {
    * Bloqueia só quando a localização foi NEGADA ou o aparelho não tem GPS. Sinal fraco por um instante
    * ('indisponivel' depois de já ter funcionado) não trava o portão: a leitura vai sem posição e fica marcada.
    */
-  const bloqueado = estado === 'negada' || (estado === 'indisponivel' && !jaTeveSinal)
+  const bloqueado = ativa && (estado === 'negada' || (estado === 'indisponivel' && !jaTeveSinal))
   return { estado, atual, bloqueado, tentarDeNovo }
 }
 

@@ -230,6 +230,23 @@ export async function eventosComAreaNoScanner(eventoIds: string[]): Promise<Set<
 }
 
 /**
+ * Quais destes eventos têm LOCAL NO MAPA (Editar evento) — só neles o leitor e o Registro de ponto pedem a localização
+ * do aparelho do operador (`useLocalizacaoOperador(ativa)`). É a mesma régua do servidor (`localDoEvento`): sem local,
+ * nenhuma batida é recusada por localização. Erro de consulta devolve TODOS (o comportamento de antes: pede e trava).
+ */
+export async function eventosComLocalNoMapa(eventoIds: string[]): Promise<Set<string>> {
+  const ids = [...new Set(eventoIds)].filter(Boolean)
+  if (!ids.length) return new Set()
+  try {
+    const { data, error } = await supabaseAdmin.from('eventos').select('id, local_latitude, local_longitude').in('id', ids)
+    if (error || !data) return new Set(ids)
+    return new Set(data.filter(e => e.local_latitude != null && e.local_longitude != null).map(e => e.id as string))
+  } catch {
+    return new Set(ids)
+  }
+}
+
+/**
  * Quais destes dias JÁ TÊM alguma batida no evento.
  *
  * É a trava que impede apagar ou rebaixar um dia de trabalho com prova de

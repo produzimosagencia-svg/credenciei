@@ -7,6 +7,7 @@ import { podeAcompanhar, ehMaster, podeGerenciarEventos, veTodosEventos, soBateM
 import { suporteTemEscopo } from '@/lib/suporte'
 import EscolherEvento, { eventosQuePossoAbrir, eventosDosMeusSetores } from '../EscolherEvento'
 import LocalizarFuncionario from './LocalizarFuncionario'
+import { eventosComLocalNoMapa } from '@/lib/internos-servidor'
 import { PageHeader } from '@/components/ui/Superficie'
 import TutorialProvider from '@/components/tutorial/TutorialProvider'
 import TutorialButton from '@/components/tutorial/TutorialButton'
@@ -97,6 +98,9 @@ export default async function LocalizarPage({
     notFound()
   }
 
+  // Só evento com local no mapa exige a localização do operador (ver `eventosComLocalNoMapa`).
+  const localizacaoAtiva = (await eventosComLocalNoMapa([eventoParam])).has(eventoParam)
+
   return (
     <TutorialProvider tutorial={TUTORIAL} ativo={!ehMaster(perfil.role)}>
       {/*
@@ -118,7 +122,7 @@ export default async function LocalizarPage({
             </>
           }
         />
-        <LocalizarFuncionario eventoId={eventoParam} soMeio={soBateMeio(perfil.role)} />
+        <LocalizarFuncionario eventoId={eventoParam} soMeio={soBateMeio(perfil.role)} localizacaoAtiva={localizacaoAtiva} />
       </div>
     </TutorialProvider>
   )
