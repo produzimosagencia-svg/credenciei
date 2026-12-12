@@ -313,6 +313,12 @@ export const podeAcompanhar = capacidade('acompanhar', role =>
   podeEscanear(role) || role === 'supervisor' || role === 'suporte')
 
 /**
+ * CADASTRO AVULSO NA PORTARIA (Juan, 12/12/2026): quem lê o QR cadastra ali mesmo quem chegou sem equipe — a pessoa
+ * entra aprovada e recebe a credencial no WhatsApp (lib/actions-avulso.ts). Padrão: os mesmos papéis do scanner.
+ */
+export const podeCadastrarAvulso = capacidade('cadastro_avulso', role => podeEscanear(role))
+
+/**
  * LISTA MANUAL — entrada sem QR Code (Juan, 16/10/2026: convidados, prestadores, equipe interna). GERENCIAR é
  * cadastrar, corrigir e tirar pessoas da lista, e desfazer uma entrada confirmada por engano: quem administra o
  * evento (master e administrador — mesma régua dos veículos, sem os papéis legados gerente/cliente).
@@ -377,6 +383,9 @@ export const CAPACIDADES: {
   { chave: 'gerenciar_veiculos', nome: 'Cadastrar veículos',
     descricao: 'Autoriza a entrada de caminhão, van ou carro no evento',
     padrao: podeGerenciarVeiculos },
+  { chave: 'cadastro_avulso', nome: 'Cadastro avulso na portaria',
+    descricao: 'Cadastra quem chegou sem equipe: entra aprovado e recebe a credencial no WhatsApp',
+    padrao: podeCadastrarAvulso },
   { chave: 'gerenciar_lista_manual', nome: 'Gerenciar a lista manual',
     descricao: 'Cadastra, corrige e tira pessoas da lista de entrada sem QR Code',
     padrao: podeGerenciarListaManual },

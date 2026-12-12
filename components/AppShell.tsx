@@ -14,7 +14,7 @@ import {
   ROLE_LABELS, ehMaster, podeGerenciarUsuarios, podeEscanear, podeAcompanhar,
   podeGerenciarEventos, podeGerenciarVeiculos, podeGerenciarBacklog, podeGerenciarOrcamentos,
   podeVerPerformance, type Role,
-  soBateMeio, podeGerenciarListaManual, podeConferirListaManual, podeEditarIdentidade,
+  soBateMeio, podeGerenciarListaManual, podeConferirListaManual, podeEditarIdentidade, podeCadastrarAvulso,
 } from '@/lib/permissions'
 import SinoAlertas from '@/components/performance/SinoAlertas'
 import BotaoSuporteWpp from '@/components/BotaoSuporteWpp'
@@ -120,6 +120,10 @@ function gruposPara(perfil: Perfil, temEventoComBiometria: boolean, temVinculoSu
    */
   if (podeEscanear(perfil)) {
     doEvento.push({ href: role === 'operador_portao' ? '/scan' : '/admin/scanner', label: 'Scanner', icon: ScanLine })
+  }
+  // Cadastro avulso na portaria (Juan, 12/12/2026): quem chegou sem equipe entra aprovado e recebe a credencial no WhatsApp.
+  if (podeCadastrarAvulso(perfil)) {
+    doEvento.push({ href: '/admin/cadastro-avulso', label: 'Cadastro avulso', icon: UserPlus })
   }
   /*
    * Editar evento e Editar colaborador pedem o evento antes — mesmo padrão de

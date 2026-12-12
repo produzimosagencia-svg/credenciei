@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { ScanLine, ClipboardCheck, CalendarDays, ChevronRight, ListChecks, UserCheck, Clock, LogIn, Camera, LogOut, ArrowLeftRight } from 'lucide-react'
+import { ScanLine, ClipboardCheck, CalendarDays, ChevronRight, ListChecks, UserCheck, Clock, LogIn, Camera, LogOut, ArrowLeftRight, UserPlus } from 'lucide-react'
 import { getPerfil, eventosEscaneaveisSemData, eventosAcontecendoHoje } from '@/lib/supabase-server'
-import { podeAcompanhar, podeConferirListaManual } from '@/lib/permissions'
+import { podeAcompanhar, podeConferirListaManual, podeCadastrarAvulso } from '@/lib/permissions'
 import { quantasNaListaManual } from '@/lib/lista-manual'
 import AutoatendimentoBotao from '@/components/AutoatendimentoBotao'
 import StatCard from '@/components/StatCard'
@@ -131,6 +131,12 @@ export default async function BemVindoPage({ searchParams }: { searchParams: Pro
                 <Link href={`/admin/localizar?evento=${escolhido.id}`} className="btn btn-secundario justify-center py-3">
                   <ClipboardCheck className="w-4 h-4 shrink-0" /> Registrar ponto
                 </Link>
+                {/* Quem chegou sem equipe (Juan, 12/12/2026): cadastra aqui, entra aprovado, credencial no WhatsApp. */}
+                {podeCadastrarAvulso(perfil) && (
+                  <Link href={`/admin/cadastro-avulso?evento=${escolhido.id}`} className="btn btn-secundario justify-center py-3 sm:col-span-2">
+                    <UserPlus className="w-4 h-4 shrink-0" /> Cadastro avulso
+                  </Link>
+                )}
                 {naListaManual > 0 && (
                   <Link href={`/admin/lista-manual?evento=${escolhido.id}`} className="btn btn-secundario justify-center py-3 sm:col-span-2">
                     <ListChecks className="w-4 h-4 shrink-0" /> Lista manual <span className="text-slate-400 font-normal">({naListaManual})</span>
