@@ -145,9 +145,15 @@ export const getPerfil = cache(async () => {
     if (!ativa.base) {
       data.role = ativa.role
       data.organizacao_id = ativa.organizacaoId
-      // O setor aberto agora é coisa do supervisor; nas outras funções ele não existe.
-      if (ativa.role !== 'supervisor') data.fornecedor_id = null
     }
+    /*
+     * O setor aberto agora é coisa do supervisor; nas outras funções ele não existe — INCLUSIVE quando a ativa é a
+     * BASE. Achado ao vivo (BOOM RAP, 12/12/2026, Crystal): operadora de portão de base em outra organização, virou
+     * supervisora (função extra) e `perfis.fornecedor_id` ficou com o setor dela. No modo operadora, a tela inicial
+     * achava esse setor (`meuSetor`) e mandava pra página dele, que recusava a organização: "Página não encontrada"
+     * em todo login. O mesmo setor sobrando liberava a importação de planilha dele fora do modo supervisor.
+     */
+    if (ativa.role !== 'supervisor') data.fornecedor_id = null
   }
 
   data.permissoes = await excecoesDePermissao(data.organizacao_id as string | null)

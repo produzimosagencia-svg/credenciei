@@ -64,5 +64,11 @@ ok(/titulo="Relatório por subgrupo"/.test(exportar) && /obterDadosRelatorioSube
 ok(/subgrupos: \{ id: string; nome: string; fornecedores: number \}\[\]/.test(relat) && /if \(eventoInteiro\) \{/.test(relat), 'os subgrupos só vêm pra quem gerencia o evento inteiro')
 ok(['app/admin/relatorios/page.tsx', 'app/admin/eventos/[id]/relatorios/page.tsx'].every(f => /subgrupos=\{resumo\.subgrupos\}/.test(ler(f))), 'as duas telas de relatório passam os subgrupos')
 
+console.log('\n8 · Operadora de base que também é supervisora (Crystal, BOOM RAP, 12/12/2026: "Página não encontrada" em todo login)')
+ok(/if \(!ativa\.base\) \{\s*data\.role = ativa\.role\s*data\.organizacao_id = ativa\.organizacaoId\s*\}[\s\S]{0,900}\n    if \(ativa\.role !== 'supervisor'\) data\.fornecedor_id = null/.test(servidor),
+  'fora do modo supervisor o setor some MESMO com a função de base ativa — a tela inicial não manda mais pra um setor de outra organização')
+const inicio = ler('app/admin/page.tsx')
+ok(/const setor = await meuSetor\(perfil\)[\s\S]{0,900}if \(perfil\.role === 'operador_portao'\) return <Redirecionar para="\/admin\/bem-vindo" \/>/.test(inicio), 'sem setor, a operadora cai no Bem-vindo, que lista os eventos de todas as organizações dela')
+
 console.log(falhas ? `\n✗ ${falhas} falha(s)` : '\nOK')
 process.exit(falhas ? 1 : 0)
