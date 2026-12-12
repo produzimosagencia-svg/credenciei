@@ -7864,6 +7864,36 @@ export async function cancelarLeituraQR(eventoId: string, qrData: string, moment
   }))
 }
 
+/*
+ * QR SEM VALIDADE NO EVENTO (Juan, 12/12/2026, BOOM RAP): o print da credencial vale a qualquer hora.
+ *
+ * Na regra normal o código é amarrado à ETAPA (lib/credencial-qr.ts), e o print tirado na montagem é recusado no dia
+ * do evento — foi o que barrou gente no portão do BOOM RAP (todas as recusas de QR do dia foram "Este QR Code é da
+ * montagem"). Para os eventos desta lista o portão aceita o QR da pessoa de QUALQUER etapa e de qualquer horário. A
+ * ASSINATURA continua conferida (código inventado segue recusado) e todo o resto também (equipe, escala, bloqueio,
+ * horário de entrada/saída): só a validade do código sai.
+ *
+ * Mora em `sistema_estado` ('qr_sem_prazo_eventos' = { [eventoId]: true }), mesmo padrão de 'reforco_saida_eventos'.
+ * Não tem tela: liga e desliga pelo banco. Cache curto porque isto roda em TODA leitura do portão; falhou a
+ * consulta, vale a regra normal.
+ */
+const QR_SEM_PRAZO_CACHE_MS = 60_000
+let qrSemPrazoCache: { em: number; eventos: Record<string, boolean> } | null = null
+async function qrSemPrazoNoEvento(eventoId: string): Promise<boolean> {
+  if (!eventoId) return false
+  if (!qrSemPrazoCache || Date.now() - qrSemPrazoCache.em > QR_SEM_PRAZO_CACHE_MS) {
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('sistema_estado').select('valor').eq('chave', 'qr_sem_prazo_eventos').maybeSingle()
+      if (error) return qrSemPrazoCache?.eventos[eventoId] === true
+      qrSemPrazoCache = { em: Date.now(), eventos: (data?.valor ?? {}) as Record<string, boolean> }
+    } catch {
+      return qrSemPrazoCache?.eventos[eventoId] === true
+    }
+  }
+  return qrSemPrazoCache.eventos[eventoId] === true
+}
+
 async function validarLeituraQR(
   eventoId: string, qrData: string, escolhido?: 'entrada' | 'fim',
   /** Só confere e devolve a PRÉVIA — não grava nada (ver `ResultadoScan.previa`). */
@@ -7888,7 +7918,8 @@ async function validarLeituraQR(
   // madrugada o registro pertence a ontem, mas o crachá na mão da pessoa é o
   // de hoje. Comparar com data_ref recusaria quem está saindo às 4 da manhã.
   const agora = guardado?.lidoEm ?? new Date()
-  const leitura = lerCodigoQR((qrData ?? '').split('|')[0]?.trim() ?? '', diaBRT(agora), agora)
+  const qrSemPrazo = await qrSemPrazoNoEvento(eventoId)
+  const leitura = lerCodigoQR((qrData ?? '').split('|')[0]?.trim() ?? '', diaBRT(agora), agora, { semPrazo: qrSemPrazo })
   if (!leitura.ok) return { success: false, message: leitura.erro, qrInvalido: true }
   const token = leitura.token
 
@@ -7937,7 +7968,8 @@ async function validarLeituraQR(
    */
   const dadosDoEvento = evento as { data_inicio?: string | null; data_fim?: string | null }
   const faseDeHoje = faseAtualDoQR(agora, dadosDoEvento.data_inicio, dadosDoEvento.data_fim, diaDeHojeQR?.tipo === 'principal')
-  const etapa = faseConfere(leitura.fase, faseDeHoje)
+  // Evento com QR sem validade: o print de qualquer etapa serve (ver `qrSemPrazoNoEvento`).
+  const etapa = qrSemPrazo ? { ok: true as const } : faseConfere(leitura.fase, faseDeHoje)
   /*
    * Logo depois do FIM do evento, o crachá do dia do evento ainda vale — só
    * para a SAÍDA de quem ficou além do horário (27/09/2026: a noite acaba às

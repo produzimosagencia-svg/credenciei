@@ -79,11 +79,13 @@ saída nos dois dias, e o registro de um dia não apaga o do outro (é o campo
 responde "já registrada às HH:MM". Isso é de propósito — reescrever a entrada
 moveria junto o horário do meio.
 
-## O QR Code muda sozinho
-O QR carrega um código ASSINADO com prazo de 5 minutos, renovado pela própria
-tela. Print antigo não funciona: o scanner recusa com "QR Code expirado". Se
-alguém reclamar disso, a resposta é abrir a credencial ao vivo — ou o supervisor
-usar o registro assistido.
+## O QR Code muda por ETAPA do evento
+O QR carrega um código ASSINADO e amarrado à ETAPA: montagem, dia do evento e
+desmontagem têm códigos diferentes. Dentro da mesma etapa o código não muda.
+Print tirado na montagem é recusado no dia do evento ("Este QR Code é da
+montagem, mas agora vale o da dia do evento"); a solução é abrir a credencial
+de novo — ou o supervisor usar o registro assistido. Exceção: eventos marcados
+com QR SEM VALIDADE (o BOOM RAP, 12/12/2026) aceitam o print de qualquer etapa.
 
 ## Jornadas recorrentes viraram EXPECTATIVA
 Os horários da jornada ("jornada_dias") não travam mais nada. Eles dizem "que

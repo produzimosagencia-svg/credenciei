@@ -174,7 +174,16 @@ function iguais(a: string, b: string): boolean {
  * `fase: null` significa código no formato antigo (c2), que era amarrado ao dia
  * e não à etapa. Ver a nota sobre compatibilidade abaixo.
  */
-export function lerCodigoQR(bruto: string, diaDeHoje: string, agora: Date = new Date()): LeituraQR {
+export function lerCodigoQR(
+  bruto: string, diaDeHoje: string, agora: Date = new Date(),
+  /**
+   * `semPrazo`: o evento aceita QR SEM VALIDADE (BOOM RAP, 12/12/2026 — ver
+   * `qrSemPrazoNoEvento` em lib/actions.ts). A assinatura continua conferida
+   * (código forjado segue recusado); só deixa de olhar a janela do c4 e o dia
+   * do c2, então um print antigo da própria credencial passa.
+   */
+  opcoes: { semPrazo?: boolean } = {},
+): LeituraQR {
   const partes = (bruto ?? '').trim().split('.')
 
   if (partes.length !== 4 && !(partes.length === 5 && partes[0] === PREFIXO_ED25519)) {
@@ -195,7 +204,7 @@ export function lerCodigoQR(bruto: string, diaDeHoje: string, agora: Date = new 
       return { ok: false, erro: 'QR Code fora do padrão. Peça para a pessoa abrir a credencial de novo e mostrar o código.' }
     }
     const janela = Number(janelaTxt)
-    if (!Number.isInteger(janela) || !janelasAceitas(agora).includes(janela)) {
+    if (!Number.isInteger(janela) || (!opcoes.semPrazo && !janelasAceitas(agora).includes(janela))) {
       return {
         ok: false,
         erro: 'Este QR Code expirou. Peça para a pessoa abrir a credencial de novo — o código troca sozinho de tempos em tempos.',
@@ -241,7 +250,7 @@ export function lerCodigoQR(bruto: string, diaDeHoje: string, agora: Date = new 
     if (!iguais(assinarLegado(token, meio), sig)) {
       return { ok: false, erro: 'QR Code inválido. Este código não foi emitido por este sistema.' }
     }
-    if (meio !== diaDeHoje) {
+    if (meio !== diaDeHoje && !opcoes.semPrazo) {
       const [, m, d] = meio.split('-')
       return {
         ok: false,
