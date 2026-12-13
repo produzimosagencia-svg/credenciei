@@ -11,7 +11,7 @@
  */
 
 // Só dígitos, com o 55 do país na frente. Sem +, sem espaço, sem traço.
-const NUMERO_PADRAO = '5527998869852'
+const NUMERO_PADRAO = '5527988146143'
 
 export const numeroComercial = (
   process.env.NEXT_PUBLIC_WHATSAPP_COMERCIAL || NUMERO_PADRAO
