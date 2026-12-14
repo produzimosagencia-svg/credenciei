@@ -7,12 +7,12 @@ import AvisoNavegadorInterno from '@/components/AvisoNavegadorInterno'
 import {
   LogOut, Menu, X, Home, Building2, Users, ScanLine, UserSearch, Sparkles,
   Activity, ClipboardCheck, MessageCircle, FileSpreadsheet, Pencil, Settings, UserCog, UserPlus,
-  ClipboardPen, ClipboardList, Truck, ShieldBan, ShieldAlert, Wallet, KanbanSquare, ChevronRight,
+  ClipboardPen, ClipboardList, Truck, ShieldBan, ShieldAlert, MousePointerClick, ChevronRight,
   FileText, Gauge, IdCard, ScanFace, CalendarDays, BookOpen, MapPin, DoorClosed, ListChecks, FileSearch,
 } from 'lucide-react'
 import {
   ROLE_LABELS, ehMaster, podeGerenciarUsuarios, podeEscanear, podeAcompanhar,
-  podeGerenciarEventos, podeGerenciarVeiculos, podeGerenciarBacklog, podeGerenciarOrcamentos,
+  podeGerenciarEventos, podeGerenciarVeiculos, podeGerenciarOrcamentos,
   podeVerPerformance, type Role,
   soBateMeio, podeGerenciarListaManual, podeConferirListaManual, podeEditarIdentidade, podeCadastrarAvulso,
 } from '@/lib/permissions'
@@ -58,12 +58,16 @@ type NavItem = { href: string; label: string; icon: React.ElementType; badge?: R
 type Grupo = { titulo?: string; itens: NavItem[] }
 
 /**
- * O menu em três blocos rotulados, na ordem definida pelo Juan em
- * 02/09/2026:
+ * O menu em cinco blocos rotulados, pela pergunta que a pessoa se faz
+ * (reorganizado em 14/12/2026, a pedido do Juan — antes eram três blocos, e
+ * "Administrativo" juntava de relatório a bloqueio de CPF):
  *
- *   Evento         — o que se usa DURANTE um evento, na ordem do dia
- *   Administrativo — o que se prepara, se regulariza e se presta conta
- *   Operacional    — o que é da plataforma inteira, não de um evento (master)
+ *   Evento       — o que se usa DURANTE o evento, na ordem do dia
+ *   Equipe       — quem entra: aprovar, cadastrar, corrigir, credenciar
+ *   Ajustes      — corrigir e controlar a operação (editar evento, lançar ponto,
+ *                  bloquear CPF, limites, local, biometria)
+ *   Gestão       — o que se confere depois: relatórios, acessos, auditoria
+ *   Plataforma   — o que é da plataforma inteira, não de um evento (master)
  *
  * O cabeçalho da tela do evento ficou sem botões de ação: tudo que estava lá
  * — editar, pendências, relatórios, escanear — vive aqui agora, e cada tela
@@ -78,11 +82,11 @@ function gruposPara(perfil: Perfil, temEventoComBiometria: boolean, temVinculoSu
 
   // ─── Evento ─────────────────────────────────────────────────────────────
   // Na ordem do trabalho de um dia de evento: abre o painel, escaneia,
-  // ajusta o evento, regulariza quem perdeu a batida, confere as atividades.
+  // confere quem bateu, regulariza quem perdeu a batida.
   // O supervisor não tem "Painel": o caminho dele começa em "Meus eventos" (Juan, 14/10/2026).
   // O operador de portão também começa em "Meus eventos" — a lista dos eventos dele, com Scanner e Registrar ponto
   // (Juan, 18/10/2026). Quem, além de operar o portão, gerencia eventos (a Fatto deu isso aos operadores) mantém o Painel.
-  const doEvento: NavItem[] = role === 'supervisor' ? []
+  const evento: NavItem[] = role === 'supervisor' ? []
     : role === 'operador_portao'
       ? [
           { href: '/admin/bem-vindo', label: 'Meus eventos', icon: CalendarDays },
@@ -103,44 +107,46 @@ function gruposPara(perfil: Perfil, temEventoComBiometria: boolean, temVinculoSu
    * vínculo, não o papel da conta.
    */
   if (role === 'supervisor' || temVinculoSupervisor) {
-    doEvento.push({ href: '/admin/meus-eventos', label: role === 'operador_portao' ? 'Minhas equipes' : 'Meus eventos', icon: CalendarDays })
+    evento.push({ href: '/admin/meus-eventos', label: role === 'operador_portao' ? 'Minhas equipes' : 'Meus eventos', icon: CalendarDays })
   }
   /*
    * "Pendências do turno" (Juan, 14/10/2026): quem da equipe está sem saída e sem meio no turno de agora, com o
    * "Fechar o dia" ali mesmo. Também pra quem gerencia o evento (escolhe o evento antes).
    */
   if (role === 'supervisor' || temVinculoSupervisor || podeGerenciarEventos(perfil) || role === 'suporte') {
-    doEvento.push({ href: '/admin/pendencias-turno', label: 'Pendências do turno', icon: DoorClosed })
+    evento.push({ href: '/admin/pendencias-turno', label: 'Pendências do turno', icon: DoorClosed })
   }
   /*
    * O scanner fica com quem credencia. O supervisor só tem se for ligado em
-   * Configurações (e aí escaneia só a própria equipe). Abre DENTRO do painel,
-   * com o menu do lado (pedido do Juan, 25/09/2026) — menos pro operador de
+   * Configurações (e aí escaneia só a própria equipe). Abre DENTRO do
+   * painel, com o menu do lado (pedido do Juan, 25/09/2026) — menos pro operador de
    * portão, cujo posto de trabalho é a tela cheia de `/scan` no celular.
    */
   if (podeEscanear(perfil)) {
-    doEvento.push({ href: role === 'operador_portao' ? '/scan' : '/admin/scanner', label: 'Scanner', icon: ScanLine })
+    evento.push({ href: role === 'operador_portao' ? '/scan' : '/admin/scanner', label: 'Scanner', icon: ScanLine })
+  }
+  // Acompanhar a operação, sim: tirar o scanner do supervisor não pode cegá-lo
+  // em relação à própria equipe.
+  if (podeAcompanhar(perfil)) {
+    // Supervisor só bate o meio: pra ele o item se chama "Registro de meio" (Juan, 14/10/2026).
+    evento.push({ href: '/admin/localizar', label: soBateMeio(role) ? 'Registro de meio' : 'Registro de ponto', icon: ClipboardCheck })
+    evento.push({ href: '/admin/atividades', label: 'Atividades do evento', icon: Activity })
   }
   // Cadastro avulso na portaria (Juan, 12/12/2026): quem chegou sem equipe entra aprovado e recebe a credencial no WhatsApp.
   if (podeCadastrarAvulso(perfil)) {
-    doEvento.push({ href: '/admin/cadastro-avulso', label: 'Cadastro avulso', icon: UserPlus })
+    evento.push({ href: '/admin/cadastro-avulso', label: 'Cadastro avulso', icon: UserPlus })
   }
   /*
-   * Editar evento e Editar colaborador pedem o evento antes — mesmo padrão de
-   * Avisos e Relatórios. "Editar colaborador" não é funcionalidade nova: é o
-   * mesmo modal que já existia dentro do setor, alcançável agora sem precisar
-   * saber em qual dos 35 setores a pessoa está.
+   * Lista manual — entrada sem QR Code (Juan, 16/10/2026): convidados, prestadores, equipe interna. Quem gerencia
+   * cadastra; o operador de portão consulta e confirma a entrada (a tela pede o evento antes).
    */
-  if (podeGerenciarEventos(perfil)) {
-    doEvento.push({ href: '/admin/editar-evento', label: 'Editar evento', icon: Pencil })
+  if (podeGerenciarListaManual(perfil) || podeConferirListaManual(perfil)) {
+    evento.push({ href: '/admin/lista-manual', label: 'Lista manual', icon: ListChecks })
   }
-  // Editar colaborador também pro suporte, dentro do escopo dele — é a
-  // ferramenta principal do papel (CPF, setor, ativação). Editar evento
-  // (datas, janelas) fica de fora: isso reagenda a fila de WhatsApp do
-  // evento inteiro, é decisão de quem administra, não de quem apoia.
-  if (podeGerenciarEventos(perfil) || role === 'suporte') {
-    doEvento.push({ href: '/admin/editar-colaborador', label: 'Editar colaborador', icon: UserCog })
-  }
+  grupos.push({ titulo: 'Evento', itens: evento })
+
+  // ─── Equipe ─────────────────────────────────────────────────────────────
+  const equipe: NavItem[] = []
   /*
    * "Aguardando aprovação" — quem decide credenciamento pendente: supervisor
    * do próprio setor, admin/master, suporte com escopo (mesma régua de
@@ -149,7 +155,7 @@ function gruposPara(perfil: Perfil, temEventoComBiometria: boolean, temVinculoSu
    * 24/09/2026).
    */
   if (podeGerenciarUsuarios(perfil) || role === 'supervisor' || role === 'suporte' || temVinculoSupervisor) {
-    doEvento.push({
+    equipe.push({
       href: '/admin/aprovacoes', label: 'Aguardando aprovação', icon: ClipboardCheck,
       badge: <BadgeAprovacoesPendentes />,
     })
@@ -159,7 +165,19 @@ function gruposPara(perfil: Perfil, temEventoComBiometria: boolean, temVinculoSu
    * aprovar, editar ou negar (pedido do Juan, 08/10/2026). Numerozinho = setores esperando decisão.
    */
   if (podeDecidirPedidos(role)) {
-    doEvento.push({ href: '/admin/pedidos-setor', label: 'Pedidos (setor e equipe)', icon: Building2, badge: <BadgePedidosSetor /> })
+    equipe.push({ href: '/admin/pedidos-setor', label: 'Pedidos (setor e equipe)', icon: Building2, badge: <BadgePedidosSetor /> })
+  }
+  /*
+   * Editar colaborador pede o evento antes — mesmo padrão de Relatórios. Não é
+   * funcionalidade nova: é o mesmo modal que já existia dentro do setor,
+   * alcançável sem precisar saber em qual dos 35 setores a pessoa está.
+   * Também pro suporte, dentro do escopo dele — é a ferramenta principal do
+   * papel (CPF, setor, ativação). Editar evento (datas, janelas) fica de
+   * fora: isso reagenda a fila de WhatsApp do evento inteiro, é decisão de
+   * quem administra, não de quem apoia.
+   */
+  if (podeGerenciarEventos(perfil) || role === 'suporte') {
+    equipe.push({ href: '/admin/editar-colaborador', label: 'Editar colaborador', icon: UserCog })
   }
   /*
    * "Meu Crachá" — pedido do Juan, 24/09/2026: quem trabalha o evento
@@ -170,7 +188,7 @@ function gruposPara(perfil: Perfil, temEventoComBiometria: boolean, temVinculoSu
    * menu pra esse papel).
    */
   if (role === 'supervisor' || temVinculoSupervisor) {
-    doEvento.push({ href: '/admin/meu-cracha', label: 'Meu Crachá', icon: IdCard })
+    equipe.push({ href: '/admin/meu-cracha', label: 'Meu Crachá', icon: IdCard })
   }
   /*
    * "Criar Encarregado" — o supervisor delega a CONSULTA do setor a alguém da
@@ -180,43 +198,32 @@ function gruposPara(perfil: Perfil, temEventoComBiometria: boolean, temVinculoSu
    * principal e não é oferecido.
    */
   if (role === 'supervisor' && encarregadosHabilitado) {
-    doEvento.push({ href: '/admin/encarregados', label: 'Criar Encarregado', icon: UserPlus })
+    equipe.push({ href: '/admin/encarregados', label: 'Criar Encarregado', icon: UserPlus })
   }
   // Administrador e master chegam em Encarregados por Acessos (botão no topo) — saiu do menu em 09/10/2026.
   // Gestor de credenciamento (operador de portão) também mora em Acessos agora (botão no topo) — 09/10/2026.
   /*
    * Veículos: master, admin e suporte — não é `podeGerenciarEventos`, que
    * inclui gerente e cliente. Autorizar um veículo é dizer quem entra
-   * dirigindo no evento (decisão do Juan, 03/09/2026). Fica no grupo
-   * Evento, junto do resto que se usa durante a operação.
+   * dirigindo no evento (decisão do Juan, 03/09/2026).
    */
   if (podeGerenciarVeiculos(perfil)) {
-    doEvento.push({ href: '/admin/veiculos', label: 'Cadastrar veículo', icon: Truck })
+    equipe.push({ href: '/admin/veiculos', label: 'Cadastrar veículo', icon: Truck })
   }
-  /*
-   * Lista manual — entrada sem QR Code (Juan, 16/10/2026): convidados, prestadores, equipe interna. Quem gerencia
-   * cadastra; o operador de portão consulta e confirma a entrada (a tela pede o evento antes).
-   */
-  if (podeGerenciarListaManual(perfil) || podeConferirListaManual(perfil)) {
-    doEvento.push({ href: '/admin/lista-manual', label: 'Lista manual', icon: ListChecks })
-  }
-  // Acompanhar a operação, sim: tirar o scanner do supervisor não pode cegá-lo
-  // em relação à própria equipe.
-  if (podeAcompanhar(perfil)) {
-    // Supervisor só bate o meio: pra ele o item se chama "Registro de meio" (Juan, 14/10/2026).
-    doEvento.push({ href: '/admin/localizar', label: soBateMeio(role) ? 'Registro de meio' : 'Registro de ponto', icon: ClipboardCheck })
-    doEvento.push({ href: '/admin/atividades', label: 'Atividades do evento', icon: Activity })
-  }
-  grupos.push({ titulo: 'Evento', itens: doEvento })
+  if (equipe.length) grupos.push({ titulo: 'Equipe', itens: equipe })
 
-  // ─── Administrativo ─────────────────────────────────────────────────────
-  const administrativo: NavItem[] = []
+  // ─── Ajustes ────────────────────────────────────────────────────────────
+  const ajustes: NavItem[] = []
+  // Editar evento pede o evento antes — mesmo padrão de Relatórios.
+  if (podeGerenciarEventos(perfil)) {
+    ajustes.push({ href: '/admin/editar-evento', label: 'Editar evento', icon: Pencil })
+  }
   /*
    * Avisos — fora do menu por enquanto (pedido do Juan, 09/10/2026: limpar o que não se usa agora). A tela
    * continua existindo em /admin/avisos; para voltar, é só religar a linha abaixo (e importar `Megaphone`).
    */
   // if (podeGerenciarEventos(perfil)) {
-  //   administrativo.push({ href: '/admin/avisos', label: 'Avisos', icon: Megaphone })
+  //   ajustes.push({ href: '/admin/avisos', label: 'Avisos', icon: Megaphone })
   // }
   /*
    * Lançamento manual mora aqui, e não ao lado do Registro de ponto, embora
@@ -229,51 +236,54 @@ function gruposPara(perfil: Perfil, temEventoComBiometria: boolean, temVinculoSu
    * arbitrária é ato de gestão. Mesma régua da action `lancarPontoManual`.
    */
   if (podeGerenciarEventos(perfil) || role === 'supervisor' || role === 'suporte' || temVinculoSupervisor) {
-    administrativo.push({ href: '/admin/lancar-ponto', label: 'Lançamento manual', icon: ClipboardPen })
+    ajustes.push({ href: '/admin/lancar-ponto', label: 'Lançamento manual', icon: ClipboardPen })
   }
-  /*
-   * Relatórios aparece pro supervisor também: `lib/relatorios.ts` já permite
-   * que ele exporte o próprio setor, e ele já tinha esse botão dentro da tela
-   * da equipe dele.
-   */
   /*
    * Bloquear CPF entra pro supervisor também: é ele quem vê, no portão, a
    * pessoa tentando entrar sem estar escalada. O bloqueio vale só no evento
    * escolhido — a tela explica isso antes de deixar usar.
    */
   if (podeGerenciarEventos(perfil) || role === 'supervisor' || role === 'suporte' || temVinculoSupervisor) {
-    administrativo.push({ href: '/admin/bloquear-cpf', label: 'Bloquear CPF', icon: ShieldBan })
-  }
-  if (podeGerenciarEventos(perfil) || role === 'supervisor' || temVinculoSupervisor) {
-    administrativo.push({ href: '/admin/relatorios', label: 'Relatórios', icon: FileSpreadsheet })
+    ajustes.push({ href: '/admin/bloquear-cpf', label: 'Bloquear CPF', icon: ShieldBan })
   }
   /*
    * "Limite de pessoas por dia" — pedido do Juan, 08/10/2026 (depois de eu levantar isso manualmente num
    * script): "qual caminho pra eu extrair isso?". Só quem gerencia eventos — é visão de TODOS os fornecedores,
-   * diferente de Relatórios acima (que o supervisor também usa, mas só pro próprio setor).
+   * diferente de Relatórios (que o supervisor também usa, mas só pro próprio setor).
    */
   if (podeGerenciarEventos(perfil)) {
-    administrativo.push({ href: '/admin/travas', label: 'Limite por dia', icon: ShieldAlert })
+    ajustes.push({ href: '/admin/travas', label: 'Limite por dia', icon: ShieldAlert })
   }
   /*
    * "Fora do local" — quem bateu (ou tentou bater) fora do raio do local do evento. Admin/master veem o evento
    * todo; o supervisor (pedido do Juan, 08/10/2026) vê só os setores dele — a régua está em `obterRelatorioForaDoLocal`.
    */
   if (podeGerenciarEventos(perfil) || role === 'supervisor' || temVinculoSupervisor) {
-    administrativo.push({ href: '/admin/fora-do-local', label: 'Fora do local', icon: MapPin })
+    ajustes.push({ href: '/admin/fora-do-local', label: 'Fora do local', icon: MapPin })
   }
   /*
    * Biometria não é dividida por setor (é config do evento inteiro), por
-   * isso sem supervisor aqui, diferente de Relatórios logo acima. Some do
-   * menu quando a organização não tem nenhum evento configurado pra usar
-   * (pedido do Juan, 02/10/2026) — `temEventoComBiometria` já veio calculado
-   * de cima, sempre `true` pro master.
+   * isso sem supervisor aqui. Some do menu quando a organização não tem
+   * nenhum evento configurado pra usar (pedido do Juan, 02/10/2026) —
+   * `temEventoComBiometria` já veio calculado de cima, sempre `true` pro master.
    */
   if (podeGerenciarEventos(perfil) && temEventoComBiometria) {
-    administrativo.push({ href: '/admin/biometria', label: 'Biometria', icon: ScanFace })
+    ajustes.push({ href: '/admin/biometria', label: 'Biometria', icon: ScanFace })
+  }
+  if (ajustes.length) grupos.push({ titulo: 'Ajustes', itens: ajustes })
+
+  // ─── Gestão ─────────────────────────────────────────────────────────────
+  const gestao: NavItem[] = []
+  /*
+   * Relatórios aparece pro supervisor também: `lib/relatorios.ts` já permite
+   * que ele exporte o próprio setor, e ele já tinha esse botão dentro da tela
+   * da equipe dele.
+   */
+  if (podeGerenciarEventos(perfil) || role === 'supervisor' || temVinculoSupervisor) {
+    gestao.push({ href: '/admin/relatorios', label: 'Relatórios', icon: FileSpreadsheet })
   }
   if (podeGerenciarUsuarios(perfil)) {
-    administrativo.push({ href: '/admin/usuarios', label: 'Acessos', icon: Users })
+    gestao.push({ href: '/admin/usuarios', label: 'Acessos', icon: Users })
   }
   /*
    * Auditoria: master vê tudo, admin a própria organização, suporte só o
@@ -282,53 +292,42 @@ function gruposPara(perfil: Perfil, temEventoComBiometria: boolean, temVinculoSu
    * ou não o item, não a proteção real).
    */
   if (podeGerenciarUsuarios(perfil) || role === 'suporte') {
-    administrativo.push({ href: '/admin/auditoria', label: 'Auditoria', icon: ClipboardList })
+    gestao.push({ href: '/admin/auditoria', label: 'Auditoria', icon: ClipboardList })
   }
   /*
    * Consulta por CPF (Juan, 23/10/2026): tudo o que o sistema sabe de uma pessoa, em todos os eventos — fichas, batidas e
    * quem lançou cada uma, auditoria, mensagens. Mesma régua de corrigir CPF (master e suporte); o suporte só vê o escopo dele.
    */
   if (podeEditarIdentidade(perfil)) {
-    administrativo.push({ href: '/admin/consulta-cpf', label: 'Consulta por CPF', icon: FileSearch })
+    gestao.push({ href: '/admin/consulta-cpf', label: 'Consulta por CPF', icon: FileSearch })
   }
   // Excluídos (restaurar): botão dentro de Auditoria, só para o master — saiu do menu em 09/10/2026.
-  // Gastos (produto do papel `produtor`; o master entra só pra dar suporte): botão dentro de Financeiro — saiu do menu em 09/10/2026.
-  if (administrativo.length) grupos.push({ titulo: 'Administrativo', itens: administrativo })
+  if (gestao.length) grupos.push({ titulo: 'Gestão', itens: gestao })
 
-  // ─── Operacional ────────────────────────────────────────────────────────
-  // O que só o dono da plataforma enxerga: não é o trabalho DE um evento, é
-  // o de manter a operação que atende todos eles.
-  const operacional: NavItem[] = []
+  // ─── Plataforma ─────────────────────────────────────────────────────────
+  // O que só o dono da plataforma enxerga (ou quem ele liberou): não é o
+  // trabalho DE um evento, é o de manter a operação que atende todos eles.
+  // Backlog e Financeiro/Gastos saíram em 14/12/2026 (ninguém usava).
+  const plataforma: NavItem[] = []
   /*
-   * Backlog vem antes de Organizações de propósito: é o que acontece ANTES de
-   * alguém virar cliente. E fica fora do `ehMaster` abaixo porque é a única
-   * entrada deste grupo que pode ser liberada em Configurações — se ficasse
-   * dentro, a liberação daria acesso à página sem dar caminho até ela.
+   * Orçamentos é uma capacidade que pode ser liberada em Configurações pra quem
+   * não é master — por isso fica fora do `ehMaster` abaixo: se ficasse dentro,
+   * a liberação daria acesso à página sem dar caminho até ela.
    */
-  if (podeGerenciarBacklog(perfil)) {
-    operacional.push({ href: '/admin/backlog', label: 'Backlog', icon: KanbanSquare })
-  }
-  /*
-   * Orçamentos mora dentro de Financeiro (botão no topo da tela) — pedido do Juan, 09/10/2026, para o menu não
-   * ficar poluído. Só fica no menu para quem ganhou a capacidade sem ser master (Financeiro é só do master, e sem
-   * isto essa pessoa perderia o caminho).
-   */
-  if (podeGerenciarOrcamentos(perfil) && !ehMaster(role)) {
-    operacional.push({ href: '/admin/orcamentos', label: 'Orçamentos', icon: FileText })
+  if (podeGerenciarOrcamentos(perfil)) {
+    plataforma.push({ href: '/admin/orcamentos', label: 'Orçamentos', icon: FileText })
   }
   /*
    * Performance — fora do menu por enquanto (pedido do Juan, 09/10/2026). A tela continua em /admin/performance;
    * o sino de alertas do topo some junto (ver `MOSTRAR_PERFORMANCE`).
    */
   if (MOSTRAR_PERFORMANCE && podeVerPerformance(perfil)) {
-    operacional.push({ href: '/admin/performance', label: 'Performance', icon: Gauge })
+    plataforma.push({ href: '/admin/performance', label: 'Performance', icon: Gauge })
   }
   if (ehMaster(role)) {
-    operacional.push(
+    plataforma.push(
       ...[
         { href: '/admin/organizacoes', label: 'Organizações', icon: Building2 },
-        // A conta do negócio — só o master. Ver o cabeçalho de /admin/financeiro.
-        { href: '/admin/financeiro', label: 'Financeiro', icon: Wallet },
         // Suporte de Sistema saiu do menu: agora é um botão dentro de Acessos (pedido do Juan, 09/10/2026).
         /*
          * Era duas entradas — "Base de funcionários" e "Encontre colaborador"
@@ -340,10 +339,12 @@ function gruposPara(perfil: Perfil, temEventoComBiometria: boolean, temVinculoSu
         // O canal de WhatsApp é da plataforma, não de um evento: quem dispara
         // em massa e responde conversa é o dono, nunca o produtor de um cliente.
         { href: '/admin/whatsapp', label: 'WhatsApp', icon: MessageCircle },
+        // Quem clicou no Instagram, no site e no WhatsApp comercial (Juan, 09/10/2026). Era um botão dentro do Backlog.
+        { href: '/admin/cliques', label: 'Cliques', icon: MousePointerClick },
       ],
     )
   }
-  if (operacional.length) grupos.push({ titulo: 'Operacional', itens: operacional })
+  if (plataforma.length) grupos.push({ titulo: 'Plataforma', itens: plataforma })
 
   return grupos
 }
@@ -406,10 +407,11 @@ const ITENS_ATE_DEIXAR_ABERTO = 10
 function abertosPorPadrao(grupos: Grupo[], ativo: (href: string) => boolean): Record<string, boolean> {
   const total = grupos.reduce((s, g) => s + g.itens.length, 0)
   const tudoAberto = total <= ITENS_ATE_DEIXAR_ABERTO
+  // O primeiro bloco (Evento) é o do dia a dia: nunca nasce fechado, mesmo com o menu grande.
   return Object.fromEntries(
     grupos
       .filter(g => g.titulo)
-      .map(g => [g.titulo!, tudoAberto || g.itens.some(i => ativo(i.href))]),
+      .map((g, i) => [g.titulo!, tudoAberto || i === 0 || g.itens.some(item => ativo(item.href))]),
   )
 }
 

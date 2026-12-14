@@ -111,7 +111,7 @@ ok(ler('app/encarregado/[fid]/ListaEquipe.tsx').includes("'linha-supervisor'") &
 grupo('10 · O topo no celular')
 const lay = ler('app/encarregado/layout.tsx')
 ok(lay.includes('hidden sm:inline-flex shrink-0"><span className="pilula-contexto">') && lay.includes('shrink-0" aria-label="Início"'), 'no celular a etiqueta some (em invólucro, pois .pilula-contexto vence o `hidden`) e o logo nunca encolhe')
-ok(ler('app/gastos/BotaoSair.tsx').includes('hidden sm:inline">Sair'), 'o "Sair" vira só o ícone no celular')
+ok(ler('components/BotaoSair.tsx').includes('hidden sm:inline">Sair'), 'o "Sair" vira só o ícone no celular')
 ok(ler('components/AppShell.tsx').includes('<span className="hidden lg:inline-flex min-w-0 max-w-[28vw]">\n                <span className="pilula-contexto'), 'a etiqueta de contexto do painel some no celular (invólucro; a classe vencia o `hidden` e ficava sobre o logo)')
 // ── Criar Encarregado: o supervisor escolhe o EVENTO e, com mais de um setor, o SETOR (Juan, 08/10/2026) ──
 {

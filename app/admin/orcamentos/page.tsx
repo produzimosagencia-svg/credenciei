@@ -12,7 +12,7 @@ export const revalidate = 0
 /**
  * Orçamentos — o time comercial monta uma proposta profissional (PDF, marca
  * Credenciei) sem sair do sistema. Master-only: valores comerciais da
- * agência, mesmo corte de acesso do Backlog e do Financeiro.
+ * agência.
  */
 export default async function OrcamentosPage() {
   const perfil = await getPerfil()
@@ -31,8 +31,7 @@ export default async function OrcamentosPage() {
       <PageHeader
         titulo="Orçamentos"
         descricao="Crie, gerencie e gere orçamentos profissionais para seus clientes diretamente pelo Credenciei."
-        // Chega-se aqui por Financeiro (botão "Orçamentos") — o item saiu do menu em 09/10/2026.
-        voltarPara="/admin/financeiro"
+        voltarPara="/admin"
         acoes={<Link href="/admin/orcamentos/novo" className="btn btn-primario"><Plus className="w-4 h-4" /> Novo orçamento</Link>}
       />
       <TabelaOrcamentos orcamentos={orcamentos} />

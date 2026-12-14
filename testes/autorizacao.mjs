@@ -40,15 +40,11 @@ ok(ACOES.every(a => MATRIZ[a].chaveLegada === null || typeof MATRIZ[a].chaveLega
 grupo('2 · Master faz tudo, sempre')
 
 ok(ACOES.every(a => temAcaoPeloPapel(P('master'), a)), 'master passa em todas as ações')
-ok(temAcaoPeloPapel(P('master'), 'registrar_gastos'), 'master tem Gastos')
-ok(temAcaoPeloPapel(P('master'), 'financeiro'), 'master tem Financeiro')
 ok(temAcaoPeloPapel(P('master'), 'whatsapp'), 'master tem WhatsApp')
 
 // ─────────────────────────────────────────────────────────────────────────────
 grupo('3 · As decisões de 10/09/2026')
 
-ok(!temAcaoPeloPapel(P('admin'), 'registrar_gastos'), 'admin NÃO tem Gastos (decisão: só master)')
-ok(!temAcaoPeloPapel(P('admin'), 'financeiro'), 'admin NÃO tem Financeiro')
 ok(!temAcaoPeloPapel(P('admin'), 'whatsapp'), 'admin NÃO tem WhatsApp')
 ok(temAcaoPeloPapel(P('suporte'), 'whatsapp'), 'suporte TEM WhatsApp (novo)')
 ok(temAcaoPeloPapel(P('supervisor'), 'auditoria'), 'supervisor TEM Auditoria (novo)')
@@ -100,8 +96,8 @@ ok(temAcaoPeloPapel(P('admin'), 'avisos'), 'admin sem exceção TEM avisos')
 ok(!temAcaoPeloPapel(adminSemAvisos, 'avisos'), 'exceção da organização DESLIGA avisos pro admin')
 
 // Override não afeta o master.
-const masterCapado = P('master', { permissoes_usuario: { registrar_gastos: false } })
-ok(temAcaoPeloPapel(masterCapado, 'registrar_gastos'), 'override NÃO capa o master')
+const masterCapado = P('master', { permissoes_usuario: { excluir: false } })
+ok(temAcaoPeloPapel(masterCapado, 'excluir'), 'override NÃO capa o master')
 
 // Ação nova (chaveLegada null) ignora overrides antigos e vai direto na MATRIZ.
 const adminComWhatsFake = P('admin', { permissoes_usuario: { whatsapp: true } })

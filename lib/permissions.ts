@@ -170,30 +170,12 @@ export function podeExcluirOperadorPortao(role?: string): boolean {
 }
 
 /**
- * Pode ver e mexer no Backlog Operacional — o pipeline comercial e as tarefas
- * internas do Credenciei.
- *
- * Padrão só master, igual ao Financeiro e pelo mesmo motivo: ali estão os
- * possíveis clientes, o que está em negociação e o que foi perdido. Isso é a
- * agência olhando o próprio negócio, não o produtor de um cliente olhando o
- * evento dele — e um "possível cliente" nem organização é ainda. O pedido do
- * Juan diz "usuários sem permissão administrativa não devem acessar
- * informações comerciais sensíveis"; ficar em master é o corte mais estreito
- * que atende isso.
- *
- * Continua sendo `capacidade`, e não um `role === 'master'` cravado, pra o
- * dia em que um sócio ou um comercial precisar entrar sem virar master: liga
- * na tela de Configurações, sem deploy.
- */
-export const podeGerenciarBacklog = capacidade('gerenciar_backlog', role => role === 'master')
-
-/**
  * Pode ver e mexer no módulo Orçamentos — propostas comerciais que vão pro
  * cliente.
  *
- * Master-only, mesmo tratamento do Backlog: valores comerciais da agência,
+ * Master-only: valores comerciais da agência,
  * não um dado operacional de organização. `capacidade`, não `role ===
- * 'master'` cravado, pelo mesmo motivo do Backlog — abre no dia em que
+ * 'master'` cravado, pra abrir no dia em que
  * alguém do comercial precisar entrar sem virar master.
  */
 export const podeGerenciarOrcamentos = capacidade('gerenciar_orcamentos', role => role === 'master')
@@ -216,21 +198,6 @@ export const podeVerPerformance = capacidade('ver_performance', role => role ===
  * apontem pro mesmo `role === 'master'`.
  */
 export const podeGerenciarPerformance = capacidade('gerenciar_performance', role => role === 'master')
-
-/**
- * Pode usar o módulo Gastos.
- *
- * Gastos virou um PRODUTO à parte, com acesso próprio: o papel `produtor`.
- * Nenhum acesso operacional do credenciamento (admin, supervisor, gestor,
- * suporte) entra mais aqui — a ideia é comercializar Gastos separado, ver
- * supabase/upgrade-produtor.sql. O `master` continua entrando só pra dar
- * suporte a um produtor com problema; o item some do menu dos outros.
- */
-export const podeRegistrarGastos = capacidade('registrar_gastos', role =>
-  role === 'produtor' || role === 'master')
-
-/** Cliente do produto Gastos — login próprio, só o módulo Gastos, só os eventos vinculados. */
-export const ehProdutor = (role?: string) => role === 'produtor'
 
 /** Dono de um acesso de apoio contratado pro evento — nunca administra. */
 export const ehSuporte = (role?: string) => role === 'suporte'
@@ -403,10 +370,6 @@ export const CAPACIDADES: {
     descricao: 'Apaga uma pessoa do fornecedor — e as batidas de ponto dela junto',
     padrao: podeExcluirDaEquipe,
     peso: 'Apaga histórico de presença, sem desfazer.' },
-  { chave: 'gerenciar_backlog', nome: 'Gerenciar Backlog',
-    descricao: 'Possíveis clientes, negociações e tarefas internas do Credenciei',
-    padrao: podeGerenciarBacklog,
-    peso: 'Abre o pipeline comercial da agência — quem está negociando, o que foi perdido.' },
   { chave: 'gerenciar_orcamentos', nome: 'Gerenciar Orçamentos',
     descricao: 'Cria, edita e gera PDF de orçamentos comerciais',
     padrao: podeGerenciarOrcamentos,
@@ -417,9 +380,6 @@ export const CAPACIDADES: {
   { chave: 'gerenciar_performance', nome: 'Gerenciar Painel de Performance',
     descricao: 'Configura thresholds e serviços monitorados',
     padrao: podeGerenciarPerformance },
-  { chave: 'registrar_gastos', nome: 'Registrar gastos',
-    descricao: 'Lança despesa de evento por voz ou na mão, e vê o dashboard de gastos',
-    padrao: podeRegistrarGastos },
   { chave: 'excluir', nome: 'Excluir do sistema',
     descricao: 'Apaga em cascata — evento, fornecedor, organização',
     padrao: podeExcluir,

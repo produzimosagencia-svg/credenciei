@@ -8,8 +8,6 @@ import { encarregadosLigadosParaSetor, encarregadosLigadosParaOrganizacao } from
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const perfil = await getPerfil()
   if (!perfil) redirect('/login')
-  // Produtor é cliente do produto Gastos — não navega pelo credenciamento.
-  if (perfil.role === 'produtor') redirect('/gastos')
   // Encarregado é consulta delegada: tem a casca dele (/encarregado) e não entra no painel.
   if (perfil.role === 'encarregado') redirect('/encarregado')
 

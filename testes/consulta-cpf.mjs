@@ -43,7 +43,7 @@ ok(/estadosNaMeta/.test(acao) && /statusDaMensagem/.test(acao), 'as mensagens mo
 console.log('\n3 · A tela e o menu')
 const pagina = ler('app/admin/consulta-cpf/page.tsx'), tela = ler('app/admin/consulta-cpf/ConsultaCpf.tsx'), menu = ler('components/AppShell.tsx')
 ok(/if \(!podeEditarIdentidade\(perfil\)\) redirect\('\/admin'\)/.test(pagina) && /if \(!perfil\) redirect\('\/login'\)/.test(pagina), 'a página barra quem não é master nem suporte')
-ok(/podeEditarIdentidade\(perfil\)\) \{\s*administrativo\.push\(\{ href: '\/admin\/consulta-cpf', label: 'Consulta por CPF'/.test(menu), 'item "Consulta por CPF" no menu Administrativo, só para quem pode')
+ok(/podeEditarIdentidade\(perfil\)\) \{\s*gestao\.push\(\{ href: '\/admin\/consulta-cpf', label: 'Consulta por CPF'/.test(menu), 'item "Consulta por CPF" no menu Gestão, só para quem pode')
 ok(/Como e quem lançou/.test(tela) && /Histórico de alterações \(auditoria\)/.test(tela) && /Batidas apagadas \(guardadas\)/.test(tela) && /Mensagens de WhatsApp/.test(tela) && /Abrir equipe/.test(tela), 'a ficha mostra batidas com quem lançou, apagadas, auditoria, mensagens e o caminho para a equipe')
 ok(/semSaida > 0/.test(tela) && /saidaAntesDaEntrada > 0/.test(tela) && /Sem telefone válido/.test(tela), 'e já destaca o que está estranho: dia sem saída, saída antes da entrada, telefone sem validade')
 

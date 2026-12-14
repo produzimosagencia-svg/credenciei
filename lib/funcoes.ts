@@ -41,7 +41,6 @@ export function chaveDaFuncao(f: { role: string; base?: boolean; organizacaoId?:
 /** Pra onde a pessoa vai quando troca pra esta função. */
 export function destinoDaFuncao(role: string): string {
   if (role === 'encarregado') return '/encarregado'
-  if (role === 'produtor') return '/gastos'
   return '/admin'
 }
 

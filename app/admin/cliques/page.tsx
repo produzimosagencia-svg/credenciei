@@ -12,7 +12,7 @@ export const revalidate = 0
 /*
  * Cliques no Instagram, no site e no WhatsApp comercial — pedido do Juan, 09/10/2026 ("quantas pessoas clicaram
  * no ícone que encaminha para o nosso instagram ... e quem clica pra ir no nosso site"). Só o master: a lista
- * mostra o nome de quem clicou. Botão de entrada no Backlog (é número de divulgação, não de evento).
+ * mostra o nome de quem clicou. Entrada pelo menu Plataforma (é número de divulgação, não de evento).
  * Os dados: lib/cliques.ts; os links: lib/links-rastreados.ts.
  */
 export default async function CliquesPage() {
@@ -28,7 +28,7 @@ export default async function CliquesPage() {
       <PageHeader
         titulo="Cliques"
         descricao="Quem clicou no Instagram, no site e no WhatsApp comercial da Credenciei"
-        voltarPara="/admin/backlog"
+        voltarPara="/admin"
       />
 
       {r.tabelaFaltando && (

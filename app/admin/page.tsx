@@ -8,8 +8,7 @@ import StatCard from '@/components/StatCard'
 import { formatarBR, extensoBR } from '@/lib/tz'
 import { estadoWhatsAppSalvo } from '@/lib/saude'
 import { getPerfil, supabaseAdmin, licencasDeEventoRestantes, meuSetor, meusSetores, buscarTudo } from '@/lib/supabase-server'
-import { veTodosEventos, ehMaster, podeGerenciarEventos, podeAcompanhar, podeExcluir, podeGerenciarBacklog } from '@/lib/permissions'
-import AtencaoHoje from './AtencaoHoje'
+import { veTodosEventos, ehMaster, podeGerenciarEventos, podeAcompanhar, podeExcluir } from '@/lib/permissions'
 import { cadastrosSoNaLixeira } from '@/lib/lixeira'
 import Redirecionar from './Redirecionar'
 import { templatesAprovados, resumoFinanceiroWhatsApp } from '@/lib/whatsapp-painel'
@@ -135,8 +134,7 @@ type StatsMestre = { funcionariosNaBase: number; valorTotalCobrado: number; cust
  * "Valor cobrado" someçou somando TODOS os eventos, como volume histórico da
  * plataforma. Virou só os ATIVOS a pedido do Juan (09/09/2026): no painel do
  * dia a dia o número que importa é o que está em jogo agora, e o histórico
- * inteiro só crescia sem responder nada. O acumulado de verdade tem lugar
- * próprio, em Financeiro.
+ * inteiro só crescia sem responder nada.
  *
  * "Custo de disparo" reaproveita `resumoFinanceiroWhatsApp` — o mesmo
  * cálculo que o painel de WhatsApp já mostra, agora numa janela de 30 dias
@@ -795,9 +793,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </div>
 
       {blocoEventos}
-
-      {/* O Backlog cobrando o que venceu — some sozinho quando não há nada. */}
-      {podeGerenciarBacklog(perfil) && <AtencaoHoje />}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         {/* Fluxo do dia: durante um evento a pergunta é "o pico já passou?",

@@ -14,8 +14,7 @@ import { orcamentoPorId } from './orcamentos'
  * TODA AÇÃO DEVOLVE `{ ok }` / `{ ok: false, erro }`, NENHUMA LANÇA. Em
  * produção o Next mascara qualquer exceção que sai de uma Server Action — o
  * navegador recebe "An error occurred in the Server Components render…" e a
- * mensagem escrita se perde (mesma lição de lib/actions-gastos.ts e
- * lib/actions-backlog.ts). Nada de `export type { X }` neste arquivo —
+ * mensagem escrita se perde (lição de 09/09/2026). Nada de `export type { X }` neste arquivo —
  * re-export de tipo em módulo `'use server'` mata o módulo inteiro.
  *
  * As funções recebem objetos tipados, não `FormData`: o orçamento carrega um

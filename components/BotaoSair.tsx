@@ -8,7 +8,7 @@ const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
 )
 
-/** Sair do sistema a partir do shell enxuto de /gastos — mesma ação do AppShell. */
+/** Sair do sistema a partir do shell enxuto (Encarregado) — mesma ação do AppShell. */
 export default function BotaoSair() {
   const router = useRouter()
   return (

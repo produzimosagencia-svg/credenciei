@@ -1,7 +1,7 @@
 /**
  * O vocabulário do módulo Orçamentos — texto puro, sem nenhum import.
  *
- * Mesma razão de lib/gastos-constantes.ts e lib/backlog-constantes.ts: o
+ * Mesma razão de lib/veiculos-constantes.ts: o
  * formulário e a tabela de listagem rodam no navegador e precisam desta
  * lista. Se ela morasse em lib/orcamentos.ts (que importa `supabaseAdmin`,
  * que puxa `next/headers`), o cliente de serviço do Supabase iria junto pro

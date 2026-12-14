@@ -24,10 +24,7 @@ export type Acao =
   | 'gerenciar_organizacoes'
   | 'gerenciar_acessos'
   | 'gerenciar_permissoes'
-  | 'gerenciar_backlog'
-  | 'financeiro'
   | 'whatsapp'
-  | 'registrar_gastos'
   | 'base_funcionarios'
   | 'excluir'
   // — Evento (exigem { eventoId } ou { setorId }) —
@@ -73,7 +70,7 @@ export type RegraAcao = {
  * ═══ A MATRIZ ═══  (revisão 10/09/2026 — decisões do Juan)
  *
  *   • Admin continua por ORGANIZAÇÃO (vê todos os eventos dela).
- *   • Admin PERDE Gastos e o financeiro do WhatsApp.
+ *   • Admin PERDE o financeiro do WhatsApp.
  *   • "Gestor de Credenciamento" = `operador_portao` ELEVADO: ganha criar
  *     setor + atribuir supervisor, dentro do evento dele.
  *   • Supervisor ganha Auditoria (só do próprio setor).
@@ -88,9 +85,6 @@ export const MATRIZ: Record<Acao, RegraAcao> = {
   ver_todos_eventos:      { papeis: [], escopo: 'nenhum', chaveLegada: 'ver_todos_eventos' },
   gerenciar_organizacoes: { papeis: [], escopo: 'nenhum', chaveLegada: 'gerenciar_organizacoes' },
   gerenciar_permissoes:   { papeis: [], escopo: 'nenhum', chaveLegada: null },
-  gerenciar_backlog:      { papeis: [], escopo: 'nenhum', chaveLegada: 'gerenciar_backlog' },
-  financeiro:             { papeis: [], escopo: 'nenhum', chaveLegada: null },
-  registrar_gastos:       { papeis: [], escopo: 'nenhum', chaveLegada: 'registrar_gastos' }, // mudou: admin saiu
   base_funcionarios:      { papeis: [], escopo: 'nenhum', chaveLegada: null },
   excluir:                { papeis: [], escopo: 'nenhum', chaveLegada: 'excluir' },
   gerenciar_acessos:      { papeis: ['admin', 'gerente'], escopo: 'nenhum', chaveLegada: 'gerenciar_acessos' },

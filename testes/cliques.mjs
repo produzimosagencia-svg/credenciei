@@ -39,7 +39,7 @@ ok(/linkRastreado\('site', 'pdf', \{ evento: d\.eventoId \}/.test(ler('lib/entre
 
 const tela = ler('app/admin/cliques/page.tsx')
 ok(/if \(!ehMaster\(perfil\.role\)\) redirect/.test(tela), 'a tela de cliques é só do master (mostra nomes)')
-ok(/href="\/admin\/cliques"/.test(ler('app/admin/backlog/page.tsx')), 'botão de entrada no Backlog')
+ok(/href: '\/admin\/cliques', label: 'Cliques'/.test(ler('components/AppShell.tsx')), 'item "Cliques" no menu Plataforma')
 ok(/tabelaFaltando = true/.test(ler('lib/cliques.ts')), 'sem o SQL, a tela avisa em vez de quebrar')
 
 console.log(falhas ? `\n${falhas} falha(s)` : '\nOK')

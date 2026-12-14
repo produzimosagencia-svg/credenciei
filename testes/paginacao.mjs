@@ -17,7 +17,6 @@ ok(/\.order\('created_at', \{ ascending: false \}\)[\s\S]{0,400}\.order\('id', \
 const act = ler('lib/actions.ts')
 ok((act.match(/\.order\('nome'\)\s*\n\s*\.order\('id'\)/g) ?? []).length >= 2, 'Localizar (2 consultas): nome + id — homônimos não cortam a página')
 ok(ler('lib/ia/ferramentas/consultas.ts').includes(".order('nome')\n            .order('id')"), 'consulta do assistente de IA: nome + id')
-ok(ler('lib/gastos.ts').includes(".order('registrado_em', { ascending: false }).order('id')"), 'gastos: data + registro + id')
 ok(ler('app/admin/page.tsx').includes(".order('created_at').order('id')"), 'gráfico do painel: created_at + id')
 
 console.log('\n\x1b[1m2 · Vital (4 mil pessoas): nada decide em cima de uma resposta cortada em 1.000\x1b[0m')

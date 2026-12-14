@@ -39,9 +39,9 @@ ok(/situacao: 'sem_trava'/.test(view) && /situacao: 'parcial'/.test(view) && /si
 ok(/d\.aprovados > d\.maximo \? 'bg-red-50 text-red-700'/.test(view), 'estourado (mais aprovados que o limite) fica destacado em vermelho')
 
 console.log('\n4 · caminho pelo menu, igual Relatórios (escolhe o evento, depois mostra)')
-ok(shell.includes("administrativo.push({ href: '/admin/travas', label: 'Limite por dia', icon: ShieldAlert })"),
-  "item 'Limite por dia' no menu Administrativo")
-ok(shell.includes('if (podeGerenciarEventos(perfil)) {\n    administrativo.push({ href: \'/admin/travas\''),
+ok(shell.includes("ajustes.push({ href: '/admin/travas', label: 'Limite por dia', icon: ShieldAlert })"),
+  "item 'Limite por dia' no menu Ajustes")
+ok(shell.includes('if (podeGerenciarEventos(perfil)) {\n    ajustes.push({ href: \'/admin/travas\''),
   'só pra quem gerencia eventos, não pro supervisor (diferente de Relatórios)')
 ok(paginaMenu.includes('eventosQuePossoAbrir()') && paginaMenu.includes('obterRelatorioTravas(eventoParam)'),
   '/admin/travas escolhe o evento e reusa obterRelatorioTravas')
